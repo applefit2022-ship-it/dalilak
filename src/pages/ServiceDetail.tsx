@@ -12,6 +12,7 @@ import Disclaimer from '../components/Disclaimer';
 import FavoriteButton from '../components/FavoriteButton';
 import ServiceRow from '../components/ServiceRow';
 import AdSlot from '../components/AdSlot';
+import { ServiceTools } from '../components/CitizenTools';
 import { config } from '../lib/config';
 import NotFound from './NotFound';
 
@@ -233,6 +234,7 @@ export default function ServiceDetail() {
             </ul>
           </section>
 
+          <ServiceTools service={service} />
           <AdSlot id="service-sidebar" />
         </aside>
       </div>
