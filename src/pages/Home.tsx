@@ -46,12 +46,14 @@ export default function Home() {
           <h1 className="hero-a rv mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
           <p className="hero-b rv mt-4 max-w-prose text-lg text-muted">{t('hero.sub')}</p>
           <div className="hero-b rv mt-8 max-w-2xl"><SearchBox large /></div>
-          <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span>{t('hero.try')}</span>
-            {popular.slice(0, 3).map((s) => (
-              <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip no-underline">{pick(s, 'title', lang)}</Link>
-            ))}
-          </p>
+          {popular.length > 0 && (
+            <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
+              <span>{t('hero.try')}</span>
+              {popular.slice(0, 3).map((s) => (
+                <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip no-underline">{pick(s, 'title', lang)}</Link>
+              ))}
+            </p>
+          )}
         </div>
       </section>
 
