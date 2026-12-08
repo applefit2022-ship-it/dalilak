@@ -1,36 +1,36 @@
-// Category imagery (Pexels). One recognisable photo per category so the
-// homepage, category cards and service rows feel visual, not text-only.
+// Category imagery (Pexels). People shown have Egyptian/Arab features;
+// other categories use Egyptian scenes or objects without people.
 const px = (id: number) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
 
 export const CATEGORY_IMAGES: Record<string, string> = {
-  civil: px(8152735),
-  travel: px(4922356),
-  military: px(10843038),
-  taxes: px(7111591),
+  civil: px(30849757),
+  travel: px(33217375),
+  military: px(35923251),
+  taxes: px(8962447),
   utilities: px(12274476),
-  vehicles: px(4320781),
-  realestate: px(8292791),
-  education: px(8197511),
-  health: px(8376291),
-  business: px(8422729),
-  police: px(955394),
-  courts: px(6077189),
-  telecom: px(6140934),
-  local: px(29678689),
-  expat: px(1260993),
-  'banking-payments': px(4199524),
-  'shopping-delivery': px(6169668),
-  transport: px(16266045),
-  'jobs-freelance': px(7643786),
-  'youth-sports': px(8941577),
+  vehicles: px(36876672),
+  realestate: px(20634390),
+  education: px(30775340),
+  health: px(38250860),
+  business: px(8154236),
+  police: px(36491384),
+  courts: px(32260212),
+  telecom: px(33277635),
+  local: px(35387548),
+  expat: px(8911838),
+  'banking-payments': px(6016962),
+  'shopping-delivery': px(16955622),
+  transport: px(35549747),
+  'jobs-freelance': px(8993748),
+  'youth-sports': px(31160114),
 };
 
 export const HERO_IMAGES = {
-  main: px(29678689),
-  family: px(7117620),
-  sports: px(8941577),
-  payment: px(4199524),
+  main: px(35387548),
+  family: px(8911822),
+  sports: px(31160114),
+  payment: px(5973378),
 };
 
 export function categoryImage(slug?: string): string {
