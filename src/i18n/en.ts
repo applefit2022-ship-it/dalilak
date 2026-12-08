@@ -23,7 +23,7 @@ const en = {
     title: 'All services', metaDesc: 'Search all Egyptian government services: required documents, steps, fees and official links.',
     searchLabel: 'Search within services', placeholder: 'Search by name or keyword…', category: 'Category', all: 'All categories',
     sort: 'Sort', sortAz: 'A to Z', sortPopular: 'Most popular', sortNew: 'Recently updated',
-    results_one: '{{count}} service', results_other: '{{count}} services',
+    results_zero: 'No services', results_one: '{{count}} service', results_two: '{{count}} services', results_few: '{{count}} services', results_many: '{{count}} services', results_other: '{{count}} services',
     emptyTitle: 'No matching services', emptyHint: 'Try fewer words, a different spelling, or another category.', clear: 'Clear filters',
     inCategory: 'Services in {{name}}',
   },
@@ -87,16 +87,16 @@ const en = {
   contact: {
     title: 'Contact', metaDesc: 'Send feedback or report an outdated procedure.',
     intro: 'Found a mistake or an outdated fee? Tell us and we will review it.', name: 'Your name', email: 'Your email', message: 'Message', send: 'Send message',
-    note: 'This opens your email app with the message prepared.', direct: 'Or write to', subject: 'Dalilak feedback',
+    note: 'This opens your email app with the message prepared.', direct: 'Or write to', subject: 'Dalilak feedback', unavailable: 'Contact details are not published yet.',
   },
   privacy: {
     title: 'Privacy Policy', metaDesc: 'How Dalilak handles your data.',
     body: [
-      'Browsing Dalilak does not require an account. We do not sell your data and we do not run advertising networks.',
+      'Browsing Dalilak does not require an account. We do not sell your data. Advertising is not currently enabled, and we do not currently run advertising networks.',
       'If you create an account we store your email address and the services you save as favorites and your checklist progress. This data is protected by row-level security so that only you can read or change it.',
       'Without an account, your language, theme, favorites (when accounts are disabled) and checklist ticks are stored only in your browser (localStorage) and never leave your device.',
       'Authentication and database hosting are provided by Supabase. You can ask us to delete your account and associated data at any time using the contact page.',
-      'If advertising or analytics are introduced in the future, this policy will be updated first.',
+      'If advertising or analytics are enabled in the future, the provider may use cookies or similar identifiers to measure performance or serve ads. We will update this policy before enabling them and seek your consent where required.',
     ],
   },
   terms: {
