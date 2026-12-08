@@ -12,6 +12,7 @@ import Disclaimer from '../components/Disclaimer';
 import FavoriteButton from '../components/FavoriteButton';
 import ServiceRow from '../components/ServiceRow';
 import AdSlot from '../components/AdSlot';
+import { config } from '../lib/config';
 import NotFound from './NotFound';
 
 export default function ServiceDetail() {
@@ -126,6 +127,11 @@ export default function ServiceDetail() {
           <FavoriteButton serviceId={service.id} />
           <button type="button" className="btn btn-ghost" onClick={onPrint}><Icon name="print" size={20} />{t('service.print')}</button>
           <button type="button" className="btn btn-ghost" onClick={share}><Icon name="share" size={20} />{t('service.share')}</button>
+          {config.contactEmail && (
+            <a className="btn btn-ghost" href={`mailto:${config.contactEmail}?subject=${encodeURIComponent((lang === 'ar' ? 'بلاغ عن معلومة تحتاج تصحيح: ' : 'Report outdated info: ') + title)}&body=${encodeURIComponent(pageUrl + '\n\n' + (lang === 'ar' ? 'المعلومة اللي محتاجة تصحيح:' : 'What needs correcting:'))}`}>
+              {lang === 'ar' ? 'بلّغ عن معلومة غلط' : 'Report outdated info'}
+            </a>
+          )}
         </div>
         <p role="status" aria-live="polite" className="no-print mt-2 h-5 text-sm text-[color:var(--ok)]">{toast}</p>
       </header>
