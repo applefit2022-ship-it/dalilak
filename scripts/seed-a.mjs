@@ -101,7 +101,7 @@ export default [
      ['قدّم المستندات وسجّل البصمة والصورة', 'Submit documents, fingerprints and photo'],
      ['سدد الرسوم', 'Pay the fee'],
      ['استلم الجواز أو تسلّمه بالبريد إن توفرت الخدمة', 'Collect the passport or receive it by post where offered']],
-    FEE_VERIFY, DUR_VERIFY, ['مجمع الجوازات / مكاتب الجوازات المعتمدة', 'Passport offices'],
+    ['705 جنيهات للجواز المميكن؛ +100 جنيه للعاجل (يوم العمل التالي) و+500 جنيه للمميز (نفس اليوم) — حسب وزارة الداخلية، تم التحقق في 8 ديسمبر 2026. يُنصح بالتأكد عند التقديم.', 'EGP 705 for the computerised passport; +EGP 100 for urgent (next working day) and +EGP 500 for premium (same day) — Ministry of Interior, verified 8 December 2026. Confirm when applying.'], DUR_VERIFY, ['مجمع الجوازات / مكاتب الجوازات المعتمدة', 'Passport offices'],
     [L.moi, L.digital], ['تحقق من نوع الجواز (عادي/مستعجل) وسعره قبل السداد.', 'Check the passport type (standard/expedited) and its price before paying.'], true),
 
   s('passport-renew', 'travel', ['تجديد جواز السفر', 'Renew a passport'],
