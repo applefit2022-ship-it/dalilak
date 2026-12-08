@@ -127,6 +127,9 @@ export default function ServiceDetail() {
           <FavoriteButton serviceId={service.id} />
           <button type="button" className="btn btn-ghost" onClick={onPrint}><Icon name="print" size={20} />{t('service.print')}</button>
           <button type="button" className="btn btn-ghost" onClick={share}><Icon name="share" size={20} />{t('service.share')}</button>
+          <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(title + '\n' + (lang === 'ar' ? 'الأوراق المطلوبة:' : 'Required documents:') + '\n' + service.documents.map((d,i)=>(i+1)+'. '+(lang==='ar'?d.ar:d.en)).join('\n') + '\n' + pageUrl)}`}>
+            {lang === 'ar' ? 'شارك الأوراق واتساب' : 'Share checklist on WhatsApp'}
+          </a>
           {config.contactEmail && (
             <a className="btn btn-ghost" href={`mailto:${config.contactEmail}?subject=${encodeURIComponent((lang === 'ar' ? 'بلاغ عن معلومة تحتاج تصحيح: ' : 'Report outdated info: ') + title)}&body=${encodeURIComponent(pageUrl + '\n\n' + (lang === 'ar' ? 'المعلومة اللي محتاجة تصحيح:' : 'What needs correcting:'))}`}>
               {lang === 'ar' ? 'بلّغ عن معلومة غلط' : 'Report outdated info'}
