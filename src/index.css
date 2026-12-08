@@ -1,9 +1,15 @@
 @import '@fontsource/ibm-plex-sans-arabic/arabic-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-500.css';
 @import '@fontsource/ibm-plex-sans-arabic/arabic-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
 @import '@fontsource/ibm-plex-sans-arabic/latin-400.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-500.css';
 @import '@fontsource/ibm-plex-sans-arabic/latin-600.css';
+@import '@fontsource/ibm-plex-sans-arabic/latin-700.css';
 @import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
 @import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-sans/latin-700.css';
 
 @tailwind base;
 @tailwind components;
@@ -177,6 +183,115 @@ html[lang='ar'] .eyebrow { letter-spacing: 0; text-transform: none; }
   .tile:hover { transform: none; }
 }
 
+/* ───────────── Dalilak purple identity refresh ─────────────
+   Violet-led palette with fuchsia and amber accents, softer surfaces,
+   larger touch targets and clearer hierarchy across the whole site. */
+:root {
+  --primary: oklch(47% 0.2 294);
+  --primary-deep: oklch(35% 0.17 300);
+  --primary-ink: oklch(99% 0.006 300);
+  --primary-soft: oklch(93% 0.045 300);
+  --accent: oklch(63% 0.2 335);
+  --gold: oklch(76% 0.15 75);
+  --gold-ink: oklch(43% 0.12 55);
+  --gold-soft: oklch(95% 0.045 80);
+  --bg: oklch(97.6% 0.018 300);
+  --surface: oklch(99.5% 0.006 300);
+  --raised: oklch(94.6% 0.032 300);
+  --line: oklch(88% 0.04 300);
+  --ink: oklch(24% 0.065 300);
+  --muted: oklch(45% 0.05 300);
+  --shadow: 0 2px 6px oklch(35% 0.12 300 / 0.07), 0 18px 38px -18px oklch(42% 0.18 300 / 0.35);
+  --gradient-brand: linear-gradient(135deg, oklch(42% 0.2 296), oklch(55% 0.22 318) 58%, oklch(64% 0.2 340));
+}
+:root[data-theme='dark'] {
+  --primary: oklch(76% 0.15 300);
+  --primary-deep: oklch(64% 0.17 302);
+  --primary-ink: oklch(19% 0.06 300);
+  --primary-soft: oklch(30% 0.075 300);
+  --accent: oklch(74% 0.17 335);
+  --gold: oklch(82% 0.14 80);
+  --gold-ink: oklch(86% 0.11 80);
+  --gold-soft: oklch(31% 0.05 70);
+  --bg: oklch(16% 0.04 300);
+  --surface: oklch(21% 0.048 300);
+  --raised: oklch(26% 0.055 300);
+  --line: oklch(34% 0.06 300);
+  --ink: oklch(95% 0.015 300);
+  --muted: oklch(78% 0.035 300);
+  --shadow: 0 2px 8px oklch(5% 0.04 300 / 0.45), 0 20px 42px -18px oklch(5% 0.08 300 / 0.75);
+}
+body {
+  background:
+    radial-gradient(42rem 26rem at 105% -8rem, oklch(88% 0.09 325 / 0.55), transparent 65%),
+    radial-gradient(36rem 24rem at -10% 18rem, oklch(90% 0.07 285 / 0.5), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
+  font-weight: 400;
+}
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(42rem 26rem at 105% -8rem, oklch(34% 0.13 325 / 0.5), transparent 65%),
+    radial-gradient(36rem 24rem at -10% 18rem, oklch(30% 0.11 285 / 0.45), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1, h2, h3 { font-weight: 700; }
+::selection { background: oklch(82% 0.11 315); color: oklch(24% 0.08 300); }
+:focus-visible { outline-color: var(--accent); }
+header[role='banner'] { box-shadow: 0 10px 30px -24px oklch(40% 0.16 300 / 0.55); }
+.brand-name {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-weight: 700;
+}
+.logo-mark { filter: drop-shadow(0 8px 14px oklch(45% 0.2 310 / 0.35)); flex: none; }
+.hero-section {
+  background:
+    radial-gradient(30rem 20rem at 88% 0%, oklch(82% 0.13 335 / 0.5), transparent 68%),
+    radial-gradient(34rem 24rem at 8% 110%, oklch(84% 0.11 285 / 0.55), transparent 68%),
+    linear-gradient(160deg, var(--primary-soft), transparent 72%);
+}
+:root[data-theme='dark'] .hero-section {
+  background:
+    radial-gradient(30rem 20rem at 88% 0%, oklch(38% 0.15 335 / 0.55), transparent 68%),
+    radial-gradient(34rem 24rem at 8% 110%, oklch(34% 0.13 285 / 0.55), transparent 68%),
+    linear-gradient(160deg, var(--primary-soft), transparent 72%);
+}
+.hero-section h1 { font-size: clamp(2.25rem, 1.65rem + 3vw, 3.65rem); line-height: 1.28; }
+.btn { border-radius: 999px; min-height: 2.9rem; padding-inline: 1.3rem; font-weight: 700; }
+.btn-primary { background: var(--gradient-brand); border-color: transparent; box-shadow: 0 12px 24px -12px oklch(48% 0.22 315 / 0.75); }
+.btn-primary:hover:not(:disabled) { background: var(--gradient-brand); filter: brightness(1.07); transform: translateY(-1px); }
+.btn-ghost { background: color-mix(in oklab, var(--surface) 82%, transparent); }
+.btn-ghost:hover:not(:disabled) { background: var(--primary-soft); }
+.input, .select, .textarea { border-radius: 16px; min-height: 3.15rem; box-shadow: 0 10px 26px -22px oklch(40% 0.16 300 / 0.7); }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline-color: color-mix(in oklab, var(--accent) 65%, transparent); box-shadow: 0 0 0 5px oklch(70% 0.16 320 / 0.16); }
+.eyebrow { color: var(--primary); font-weight: 700; }
+.rule-gold { width: 4.25rem; height: 5px; border-radius: 999px; background: var(--gradient-brand); }
+.chip { padding: .38rem .8rem; border: 1px solid color-mix(in oklab, var(--primary) 24%, transparent); transition: transform .18s ease, background-color .18s ease; }
+a.chip:hover { transform: translateY(-2px); background: color-mix(in oklab, var(--primary-soft) 70%, var(--surface)); }
+.row-link { border-radius: 16px; padding-inline: .8rem; }
+.row-link:hover { background: linear-gradient(90deg, color-mix(in oklab, var(--primary-soft) 72%, transparent), transparent); padding-inline: 1rem; }
+.tile {
+  border-radius: 22px; padding: 1.25rem; gap: .75rem;
+  background: linear-gradient(155deg, var(--surface), color-mix(in oklab, var(--primary-soft) 42%, var(--surface)));
+  box-shadow: 0 14px 30px -26px oklch(40% 0.16 300 / 0.8);
+}
+.tile:hover { border-color: color-mix(in oklab, var(--primary) 55%, var(--line)); transform: translateY(-5px); }
+.tile-icon {
+  width: 3.15rem; height: 3.15rem; border-radius: 16px; color: #fff;
+  background: linear-gradient(140deg, oklch(48% 0.2 295), oklch(60% 0.2 330));
+  box-shadow: 0 12px 22px -12px oklch(48% 0.2 315 / 0.8);
+}
+li:nth-child(4n+2) .tile-icon { background: linear-gradient(140deg, oklch(52% 0.19 275), oklch(55% 0.2 305)); }
+li:nth-child(4n+3) .tile-icon { background: linear-gradient(140deg, oklch(58% 0.2 330), oklch(66% 0.18 350)); }
+li:nth-child(4n+4) .tile-icon { background: linear-gradient(140deg, oklch(45% 0.17 310), oklch(58% 0.16 285)); }
+.tl-num { background: var(--gradient-brand); }
+footer[role='contentinfo'] { background: linear-gradient(180deg, var(--raised), var(--primary-soft)); }
+@media (max-width: 640px) {
+  .tile { padding: 1rem; border-radius: 19px; }
+  .btn { min-height: 3rem; }
+}
 /* ───────────── Print: clean A4 checklist (works in RTL and LTR) ───────────── */
 @page { size: A4; margin: 16mm 14mm; }
 @media print {
