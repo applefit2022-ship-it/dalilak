@@ -4,10 +4,10 @@ import { useLocale } from '../lib/useLocale';
 import { useCatalog } from '../lib/catalog';
 import { pick } from '../lib/types';
 import { inlineStart, revealOnScroll, useAnim } from '../lib/anim';
+import { categoryImage, HERO_IMAGES } from '../lib/images';
 import Seo from '../components/Seo';
 import SearchBox from '../components/SearchBox';
 import Icon from '../components/Icon';
-import ServiceRow from '../components/ServiceRow';
 import Disclaimer from '../components/Disclaimer';
 import AdSlot from '../components/AdSlot';
 
@@ -16,44 +16,69 @@ export default function Home() {
   const { catalog } = useCatalog();
   const root = useRef<HTMLDivElement>(null);
   const cats = catalog?.categories ?? [];
-  const popular = (catalog?.services ?? []).filter((s) => s.popular).slice(0, 8);
+  const services = catalog?.services ?? [];
+  const popular = services.filter((s) => s.popular).slice(0, 8);
   const catBySlug = new Map(cats.map((c) => [c.slug, c]));
   const counts = new Map<string, number>();
-  catalog?.services.forEach((s) => counts.set(s.category, (counts.get(s.category) || 0) + 1));
+  services.forEach((s) => counts.set(s.category, (counts.get(s.category) || 0) + 1));
+  const ar = lang === 'ar';
 
-  // Hero entrance timeline (mirrors direction in RTL)
   useAnim(root, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.fromTo('.hero-a', { opacity: 0, x: inlineStart(22) }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.09 })
       .fromTo('.hero-b', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08 }, '-=0.3')
-      .fromTo('.hero-deco', { opacity: 0, scale: 0.92 }, { opacity: 1, scale: 1, duration: 0.8 }, 0.1);
+      .fromTo('.hero-deco', { opacity: 0, scale: 0.94, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.8 }, 0.1);
   }, []);
 
-  // Category grid + sections reveal once the catalogue is ready
   useAnim(root, (g, el) => {
     revealOnScroll(g, el, '.rv-scroll');
   }, [catalog?.categories.length]);
+
+  const stats = [
+    { n: services.length, label: ar ? 'خدمة موثقة' : 'documented services' },
+    { n: cats.length, label: ar ? 'قسم' : 'categories' },
+    { n: services.filter((s) => s.popular).length, label: ar ? 'خدمة الأكثر طلبًا' : 'most-requested' },
+  ];
 
   return (
     <div ref={root}>
       <Seo title={t('seo.homeTitle')} description={t('seo.homeDesc')} path="/" />
 
       <section className="hero-section relative overflow-hidden border-b border-line">
-        <div aria-hidden="true" className="hero-deco rv pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full" style={{ background: 'radial-gradient(closest-side, var(--primary-soft), transparent)' }} />
-        <div className="container-page relative py-14 md:py-24">
-          <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
-          <span className="hero-a rv rule-gold mt-3" />
-          <h1 className="hero-a rv mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
-          <p className="hero-b rv mt-4 max-w-prose text-lg text-muted">{t('hero.sub')}</p>
-          <div className="hero-b rv mt-8 max-w-2xl"><SearchBox large /></div>
-          {popular.length > 0 && (
-            <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
-              <span>{t('hero.try')}</span>
-              {popular.slice(0, 3).map((s) => (
-                <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip no-underline">{pick(s, 'title', lang)}</Link>
+        <div className="container-page relative grid items-center gap-10 py-12 md:py-20 lg:grid-cols-2">
+          <div>
+            <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
+            <span className="hero-a rv rule-gold mt-3" />
+            <h1 className="hero-a rv mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
+            <p className="hero-b rv mt-4 max-w-prose text-lg text-muted">{t('hero.sub')}</p>
+            <div className="hero-b rv search-card mt-8 max-w-2xl"><SearchBox large /></div>
+            {popular.length > 0 && (
+              <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
+                <span>{t('hero.try')}</span>
+                {popular.slice(0, 3).map((s) => (
+                  <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip no-underline">{pick(s, 'title', lang)}</Link>
+                ))}
+              </p>
+            )}
+            <dl className="hero-b rv mt-8 flex flex-wrap gap-3">
+              {stats.map((st) => (
+                <div key={st.label} className="stat-pill">
+                  <dt className="order-2 text-sm text-muted">{st.label}</dt>
+                  <dd className="order-1 text-2xl font-bold text-primary">{st.n || '…'}</dd>
+                </div>
               ))}
-            </p>
-          )}
+            </dl>
+          </div>
+
+          <div className="hero-deco rv hero-collage" aria-hidden="true">
+            <img className="hero-img-main" src={HERO_IMAGES.main} alt="" loading="eager" />
+            <img className="hero-img-small hero-img-a" src={HERO_IMAGES.family} alt="" loading="lazy" />
+            <img className="hero-img-small hero-img-b" src={HERO_IMAGES.sports} alt="" loading="lazy" />
+            <div className="hero-badge">
+              <span className="hero-badge-check"><Icon name="check" size={18} /></span>
+              <span>{ar ? 'أوراقك جاهزة من أول زيارة' : 'Ready from the first visit'}</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -62,13 +87,17 @@ export default function Home() {
           <h2 id="cats-h" className="text-2xl">{t('home.categories')}</h2>
           <p className="mt-2 text-muted">{t('home.categoriesSub')}</p>
         </div>
-        <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:gap-4 lg:grid-cols-5">
+        <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {cats.map((c) => (
             <li key={c.id} className="rv-scroll">
-              <Link to={to(`/category/${c.slug}`)} className="tile no-underline">
-                <span className="tile-icon"><Icon name={c.icon} /></span>
-                <span className="text-[0.95rem] font-semibold leading-snug">{pick(c, 'title', lang)}</span>
-                <span className="mt-auto text-xs text-muted">{t('home.servicesCount', { count: counts.get(c.slug) || 0 })}</span>
+              <Link to={to(`/category/${c.slug}`)} className="cat-card no-underline">
+                <img src={categoryImage(c.slug)} alt="" loading="lazy" />
+                <span className="cat-card-shade" />
+                <span className="cat-card-icon"><Icon name={c.icon} size={20} /></span>
+                <span className="cat-card-text">
+                  <span className="block text-[1.02rem] font-bold leading-snug">{pick(c, 'title', lang)}</span>
+                  <span className="mt-1 block text-xs opacity-90">{t('home.servicesCount', { count: counts.get(c.slug) || 0 })}</span>
+                </span>
               </Link>
             </li>
           ))}
@@ -83,27 +112,57 @@ export default function Home() {
             <h2 id="pop-h" className="text-2xl">{t('home.popular')}</h2>
             <Link to={to('/services')} className="btn btn-ghost btn-sm no-underline">{t('home.viewAll')}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
           </div>
-          <div className="mt-6 rounded-xl border border-line bg-surface px-3 md:px-5">
-            {popular.map((s) => (
-              <div key={s.id} className="rv-scroll"><ServiceRow service={s} category={catBySlug.get(s.category)} /></div>
-            ))}
-          </div>
+          <ul className="mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {popular.map((s) => {
+              const c = catBySlug.get(s.category);
+              return (
+                <li key={s.id} className="rv-scroll">
+                  <Link to={to(`/services/${s.slug}`)} className="svc-card no-underline">
+                    <span className="svc-card-media">
+                      <img src={categoryImage(s.category)} alt="" loading="lazy" />
+                      {c && <span className="svc-card-cat">{pick(c, 'title', lang)}</span>}
+                    </span>
+                    <span className="block p-4">
+                      <span className="block font-bold leading-snug text-ink">{pick(s, 'title', lang)}</span>
+                      <span className="mt-1.5 block line-clamp-2 text-sm text-muted">{pick(s, 'summary', lang)}</span>
+                      <span className="svc-card-more">{ar ? 'المستندات والخطوات' : 'Documents & steps'}<Icon name="arrow" size={15} className="flip-rtl" /></span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
       <section className="container-page py-14" aria-labelledby="how-h">
         <h2 id="how-h" className="rv-scroll text-2xl">{t('home.how')}</h2>
-        <ol className="mt-8 grid list-none gap-8 p-0 md:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <li key={n} className="rv-scroll flex gap-4">
-              <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-primary text-lg font-semibold text-primary-ink" aria-hidden="true">{n}</span>
-              <div>
-                <h3 className="text-lg">{t(`home.how${n}t`)}</h3>
-                <p className="mt-1 text-muted">{t(`home.how${n}d`)}</p>
-              </div>
+        <ol className="mt-8 grid list-none gap-4 p-0 md:grid-cols-3">
+          {[
+            { n: 1, img: categoryImage('telecom') },
+            { n: 2, img: categoryImage('civil') },
+            { n: 3, img: HERO_IMAGES.family },
+          ].map(({ n, img }) => (
+            <li key={n} className="rv-scroll how-card">
+              <span className="how-card-media"><img src={img} alt="" loading="lazy" /><span className="how-num">{n}</span></span>
+              <span className="block p-5">
+                <span className="block text-lg font-bold">{t(`home.how${n}t`)}</span>
+                <span className="mt-1 block text-muted">{t(`home.how${n}d`)}</span>
+              </span>
             </li>
           ))}
         </ol>
+
+        <div className="rv-scroll cta-banner mt-14">
+          <img src={HERO_IMAGES.main} alt="" loading="lazy" />
+          <span className="cta-shade" />
+          <div className="relative max-w-2xl">
+            <h2 className="text-2xl text-white">{ar ? 'كل الخدمات في مكان واحد' : 'Every service in one place'}</h2>
+            <p className="mt-2 text-white/90">{ar ? 'حكومية وغير حكومية، بالمستندات والخطوات والرسوم والروابط الرسمية.' : 'Government and non-government, with documents, steps, fees and official links.'}</p>
+            <Link to={to('/services')} className="btn btn-primary mt-5 no-underline">{t('home.viewAll')}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
+          </div>
+        </div>
+
         <Disclaimer className="rv-scroll mt-12 max-w-3xl" />
       </section>
     </div>
