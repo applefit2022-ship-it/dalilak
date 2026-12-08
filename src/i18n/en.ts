@@ -23,6 +23,7 @@ const en = {
     title: 'All services', metaDesc: 'Search all Egyptian government services: required documents, steps, fees and official links.',
     searchLabel: 'Search within services', placeholder: 'Search by name or keyword…', category: 'Category', all: 'All categories',
     sort: 'Sort', sortAz: 'A to Z', sortPopular: 'Most popular', sortNew: 'Recently updated',
+    type: 'Service type', typeAll: 'All', typeGov: 'Government', typePrivate: 'Non-government', popularOnly: 'Popular only',
     results_zero: 'No services', results_one: '{{count}} service', results_two: '{{count}} services', results_few: '{{count}} services', results_many: '{{count}} services', results_other: '{{count}} services',
     emptyTitle: 'No matching services', emptyHint: 'Try fewer words, a different spelling, or another category.', clear: 'Clear filters',
     inCategory: 'Services in {{name}}',
