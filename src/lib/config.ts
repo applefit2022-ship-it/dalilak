@@ -6,7 +6,8 @@ export const config = {
   supabaseUrl: (env.VITE_SUPABASE_URL as string | undefined) || '',
   supabaseAnonKey: (env.VITE_SUPABASE_ANON_KEY as string | undefined) || '',
   googleAuth: env.VITE_GOOGLE_AUTH === 'true',
-  contactEmail: (env.VITE_CONTACT_EMAIL as string | undefined) || 'hello@example.com',
+  // No placeholder default: publish an address only when VITE_CONTACT_EMAIL is set deliberately.
+  contactEmail: ((env.VITE_CONTACT_EMAIL as string | undefined) || '').trim(),
   base: (env.BASE_URL as string) || '/',
 };
 
