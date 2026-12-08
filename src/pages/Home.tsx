@@ -10,6 +10,7 @@ import SearchBox from '../components/SearchBox';
 import Icon from '../components/Icon';
 import Disclaimer from '../components/Disclaimer';
 import AdSlot from '../components/AdSlot';
+import { AskDalilak } from '../components/CitizenTools';
 
 export default function Home() {
   const { t, lang, to } = useLocale();
@@ -82,6 +83,7 @@ export default function Home() {
         </div>
       </section>
 
+      <AskDalilak />
       <section className="container-page py-14" aria-labelledby="cats-h">
         <div className="rv-scroll max-w-prose">
           <h2 id="cats-h" className="text-2xl">{t('home.categories')}</h2>
