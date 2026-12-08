@@ -51,7 +51,9 @@ export default function ServiceDetail() {
     [catalog, service],
   );
 
-  if (loading) return <div className="container-page py-20 text-center text-muted">{t('common.loading')}</div>;
+  // A service added after the bundled seed only appears once live data
+  // arrives: show loading, not "not found", until then.
+  if (!service && loading) return <div className="container-page py-20 text-center text-muted">{t('common.loading')}</div>;
   if (!service) return <NotFound />;
 
   const title = pick(service, 'title', lang);
