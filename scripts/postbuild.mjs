@@ -9,25 +9,46 @@ const dist = 'dist';
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const site = (process.env.SITE_URL || `http://localhost:4173${base}`).replace(/\/?$/, '/');
 const seed = JSON.parse(readFileSync('src/data/seed.json', 'utf8'));
+
+let catalog = seed;
+try {
+  const url0 = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY;
+  if (url0 && key) {
+    const h = { apikey: key, Authorization: `Bearer ${key}` };
+    const [cr, sr] = await Promise.all([
+      fetch(`${url0}/rest/v1/categories?select=*&order=position`, { headers: h }),
+      fetch(`${url0}/rest/v1/services?select=*&published=eq.true&order=title_en`, { headers: h }),
+    ]);
+    if (cr.ok && sr.ok) {
+      const cats = await cr.json(), svcs = await sr.json();
+      if (cats.length && svcs.length) {
+        const slugById = new Map(cats.map((c) => [c.id, c.slug]));
+        catalog = { categories: cats, services: svcs.map((x) => ({ ...x, category: slugById.get(x.category_id) || '' })) };
+        console.log(`postbuild: live catalogue ${cats.length} categories, ${svcs.length} services`);
+      }
+    }
+  }
+} catch (e) { console.warn('postbuild: live catalogue fetch failed, using seed', e.message); }
+const OG_IMAGE = 'https://images.pexels.com/photos/29678689/pexels-photo-29678689.jpeg?auto=compress&cs=tinysrgb&w=1200';
 const shell = readFileSync(join(dist, 'index.html'), 'utf8');
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const T = {
-  ar: { brand: 'دليلك', home: 'دليلك الحكومي – دليل الخدمات الحكومية المصرية', homeDesc: 'المستندات والخطوات والرسوم والروابط الرسمية للخدمات الحكومية المصرية.', services: 'كل الخدمات', servicesDesc: 'ابحث في الخدمات الحكومية المصرية: المستندات المطلوبة والخطوات والرسوم.', disc: 'موقع إرشادي وليس موقعًا حكوميًا. تأكد من الجهة الرسمية.', docs: 'المستندات المطلوبة', steps: 'الخطوات', fees: 'الرسوم', dur: 'المدة', loc: 'مكان التقديم', cat: 'الخدمات في قسم', about: 'عن دليلك', privacy: 'سياسة الخصوصية', terms: 'الشروط وإخلاء المسؤولية', contact: 'تواصل معنا' },
-  en: { brand: 'Dalilak', home: 'Dalilak – Egyptian Government Services Guide', homeDesc: 'Documents, steps, fees and official links for Egyptian government services.', services: 'All services', servicesDesc: 'Search Egyptian government services: required documents, steps and fees.', disc: 'Informational guide, not a government website. Confirm with the official source.', docs: 'Required documents', steps: 'Steps', fees: 'Fees', dur: 'Duration', loc: 'Where to apply', cat: 'Services in', about: 'About Dalilak', privacy: 'Privacy Policy', terms: 'Terms & Disclaimer', contact: 'Contact' },
+  ar: { brand: 'دليلك', home: 'دليلك الحكومي – دليل الخدمات الحكومية المصرية', homeDesc: 'دليلك: الأوراق المطلوبة والخطوات والرسوم وأماكن التقديم للخدمات الحكومية المصرية وغير الحكومية، عشان تخلص خدمتك من أول زيارة ومن غير زحمة.', services: 'كل الخدمات', servicesDesc: 'ابحث في كل الخدمات الحكومية وغير الحكومية في مصر: الأوراق المطلوبة والخطوات والرسوم ومدة التنفيذ وأماكن التقديم والروابط الرسمية.', disc: 'موقع إرشادي وليس موقعًا حكوميًا. تأكد من الجهة الرسمية.', docs: 'المستندات المطلوبة', steps: 'الخطوات', fees: 'الرسوم', dur: 'المدة', loc: 'مكان التقديم', cat: 'الخدمات في قسم', about: 'عن دليلك', privacy: 'سياسة الخصوصية', terms: 'الشروط وإخلاء المسؤولية', contact: 'تواصل معنا' },
+  en: { brand: 'Dalilak', home: 'Dalilak – Egyptian Government Services Guide', homeDesc: 'Dalilak: required documents, steps, fees and where to apply for Egyptian government and private services, so you finish from the first visit.', services: 'All services', servicesDesc: 'Search all Egyptian government and private services: required documents, steps, fees, duration, where to apply and official links.', disc: 'Informational guide, not a government website. Confirm with the official source.', docs: 'Required documents', steps: 'Steps', fees: 'Fees', dur: 'Duration', loc: 'Where to apply', cat: 'Services in', about: 'About Dalilak', privacy: 'Privacy Policy', terms: 'Terms & Disclaimer', contact: 'Contact' },
 };
 const pages = []; // {lang, path, title, desc, body, ld}
 for (const lang of ['ar', 'en']) {
   const t = T[lang], k = (o, f) => o[`${f}_${lang}`];
   pages.push({ lang, path: '', title: t.home, desc: t.homeDesc, body: `<h1>${esc(t.home)}</h1><p>${esc(t.homeDesc)}</p>` });
-  pages.push({ lang, path: 'services', title: `${t.services} | ${t.brand}`, desc: t.servicesDesc, body: `<h1>${esc(t.services)}</h1><ul>${seed.services.map((s) => `<li><a href="${base}${lang}/services/${s.slug}">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
+  pages.push({ lang, path: 'services', title: `${t.services} | ${t.brand}`, desc: t.servicesDesc, body: `<h1>${esc(t.services)}</h1><ul>${catalog.services.map((s) => `<li><a href="${base}${lang}/services/${s.slug}">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   for (const [p, key] of [['about', 'about'], ['privacy', 'privacy'], ['terms', 'terms'], ['contact', 'contact']])
     pages.push({ lang, path: p, title: `${t[key]} | ${t.brand}`, desc: t[key], body: `<h1>${esc(t[key])}</h1>` });
-  for (const c of seed.categories) {
-    const list = seed.services.filter((s) => s.category === c.slug);
+  for (const c of catalog.categories) {
+    const list = catalog.services.filter((s) => s.category === c.slug);
     pages.push({ lang, path: `category/${c.slug}`, title: `${t.cat} ${k(c, 'title')} | ${t.brand}`, desc: k(c, 'desc'),
       body: `<h1>${esc(k(c, 'title'))}</h1><p>${esc(k(c, 'desc'))}</p><ul>${list.map((s) => `<li><a href="${base}${lang}/services/${s.slug}">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   }
-  for (const s of seed.services) {
+  for (const s of catalog.services) {
     const docs = s.documents.map((d) => d[lang]), steps = s.steps.map((d) => d[lang]);
     const ld = [
       { '@context': 'https://schema.org', '@type': 'HowTo', name: k(s, 'title'), description: k(s, 'summary'), inLanguage: lang,
@@ -36,16 +57,17 @@ for (const lang of ['ar', 'en']) {
         [`${t.docs}`, docs.join(lang === 'ar' ? '، ' : ', ')], [t.fees, k(s, 'fees')], [t.dur, k(s, 'duration')], [t.loc, k(s, 'location')],
       ].filter((x) => x[1]).map(([q, a]) => ({ '@type': 'Question', name: `${k(s, 'title')}: ${q}`, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ];
-    pages.push({ lang, path: `services/${s.slug}`, title: `${k(s, 'title')} | ${t.brand}`, desc: `${k(s, 'summary')} ${t.disc}`.slice(0, 300), ld,
+    pages.push({ lang, path: `services/${s.slug}`, lastmod: (s.updated_at || s.last_verified || '').slice(0,10), title: lang === 'ar' ? `${k(s, 'title')} – الأوراق المطلوبة والخطوات والرسوم | ${t.brand}` : `${k(s, 'title')} – Documents, Steps & Fees | ${t.brand}`, desc: `${k(s, 'summary')} ${t.disc}`.slice(0, 300), ld,
       body: `<h1>${esc(k(s, 'title'))}</h1><p>${esc(k(s, 'summary'))}</p><h2>${t.docs}</h2><ul>${docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul><h2>${t.steps}</h2><ol>${steps.map((d) => `<li>${esc(d)}</li>`).join('')}</ol><h2>${t.fees}</h2><p>${esc(k(s, 'fees'))}</p><h2>${t.dur}</h2><p>${esc(k(s, 'duration'))}</p><h2>${t.loc}</h2><p>${esc(k(s, 'location'))}</p><p><em>${esc(t.disc)}</em></p>` });
   }
 }
 
+const t2 = (lang) => T[lang].brand;
 const url = (lang, path) => `${site}${lang}${path ? '/' + path : ''}`;
 for (const p of pages) {
   const alts = ['ar', 'en'].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, p.path)}" />`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('ar', p.path)}" />`;
   const head = `<title>${esc(p.title)}</title><meta name="description" content="${esc(p.desc)}" /><link rel="canonical" href="${url(p.lang, p.path)}" />${alts}` +
-    `<meta property="og:type" content="website" /><meta property="og:title" content="${esc(p.title)}" /><meta property="og:description" content="${esc(p.desc)}" /><meta property="og:url" content="${url(p.lang, p.path)}" /><meta property="og:locale" content="${p.lang === 'ar' ? 'ar_EG' : 'en_US'}" /><meta name="twitter:card" content="summary" />` +
+    `<meta name="robots" content="index,follow,max-image-preview:large" /><meta property="og:site_name" content="${t2(p.lang)}" /><meta property="og:image" content="${OG_IMAGE}" /><meta name="twitter:image" content="${OG_IMAGE}" /><meta property="og:type" content="website" /><meta property="og:title" content="${esc(p.title)}" /><meta property="og:description" content="${esc(p.desc)}" /><meta property="og:url" content="${url(p.lang, p.path)}" /><meta property="og:locale" content="${p.lang === 'ar' ? 'ar_EG' : 'en_US'}" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="${esc(p.title)}" /><meta name="twitter:description" content="${esc(p.desc)}" />` +
     (p.ld ? `<script type="application/ld+json" id="ld-json">${JSON.stringify(p.ld).replace(/</g, '\\u003c')}</script>` : '');
   let html = shell
     .replace(/<title>.*?<\/title>/s, '')
@@ -59,7 +81,7 @@ for (const p of pages) {
 }
 
 copyFileSync(join(dist, 'index.html'), join(dist, '404.html')); // SPA fallback for unknown deep links / admin / auth routes
-const urls = pages.map((p) => `<url><loc>${url(p.lang, p.path)}</loc>${['ar', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(l, p.path)}"/>`).join('')}</url>`).join('');
+const urls = pages.map((p) => `<url><loc>${url(p.lang, p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}<changefreq>${p.path === '' ? 'daily' : 'weekly'}</changefreq><priority>${p.path === '' ? '1.0' : p.path.startsWith('services/') ? '0.8' : '0.6'}</priority>${['ar', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(l, p.path)}"/>`).join('')}</url>`).join('');
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`);
 const robotsPath = join(dist, 'robots.txt');
 writeFileSync(robotsPath, readFileSync(robotsPath, 'utf8').replace('__SITE_URL__', site).replace('Disallow: /admin', `Disallow: ${base}ar/admin\nDisallow: ${base}en/admin`));
