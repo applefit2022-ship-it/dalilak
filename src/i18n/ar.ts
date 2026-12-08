@@ -25,6 +25,7 @@ const ar: typeof en = {
     title: 'كل الخدمات', metaDesc: 'ابحث في الخدمات الحكومية المصرية: المستندات المطلوبة والخطوات والرسوم والروابط الرسمية.',
     searchLabel: 'ابحث داخل الخدمات', placeholder: 'ابحث بالاسم أو بكلمة مفتاحية…', category: 'القسم', all: 'كل الأقسام',
     sort: 'الترتيب', sortAz: 'أبجديًا', sortPopular: 'الأكثر طلبًا', sortNew: 'الأحدث تحديثًا',
+    type: 'نوع الخدمة', typeAll: 'الكل', typeGov: 'حكومية', typePrivate: 'غير حكومية', popularOnly: 'الأكثر طلبًا فقط',
     results_zero: 'لا خدمات', results_one: 'خدمة واحدة', results_two: 'خدمتان', results_few: '{{count}} خدمات', results_many: '{{count}} خدمة', results_other: '{{count}} خدمة',
     emptyTitle: 'لا توجد خدمات مطابقة', emptyHint: 'جرّب كلمات أقل أو إملاءً مختلفًا أو قسمًا آخر.', clear: 'مسح عوامل التصفية',
     inCategory: 'الخدمات في قسم {{name}}',
