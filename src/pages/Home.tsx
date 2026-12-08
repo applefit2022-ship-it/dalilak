@@ -38,7 +38,7 @@ export default function Home() {
     <div ref={root}>
       <Seo title={t('seo.homeTitle')} description={t('seo.homeDesc')} path="/" />
 
-      <section className="relative overflow-hidden border-b border-line">
+      <section className="hero-section relative overflow-hidden border-b border-line">
         <div aria-hidden="true" className="hero-deco rv pointer-events-none absolute -end-24 -top-24 h-96 w-96 rounded-full" style={{ background: 'radial-gradient(closest-side, var(--primary-soft), transparent)' }} />
         <div className="container-page relative py-14 md:py-24">
           <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
