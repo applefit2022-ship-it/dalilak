@@ -50,6 +50,9 @@ export function Contact() {
         <h1 className="ct-a rv text-2xl md:text-3xl">{t('contact.title')}</h1>
         <span className="ct-a rv rule-gold mt-3" />
         <p className="ct-a rv mt-6 text-muted">{t('contact.intro')}</p>
+        {!config.contactEmail ? (
+          <p className="ct-a rv mt-6 text-muted">{t('contact.unavailable')}</p>
+        ) : (<>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="ct-a rv"><label htmlFor="c-n" className="label">{t('contact.name')}</label><input id="c-n" className="input" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div>
           <div className="ct-a rv"><label htmlFor="c-e" className="label">{t('contact.email')}</label><input id="c-e" type="email" dir="ltr" className="input" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
@@ -58,6 +61,7 @@ export function Contact() {
           <p className="ct-a rv text-sm text-muted">{t('contact.note')}</p>
         </form>
         <p className="ct-a rv mt-8 text-sm">{t('contact.direct')} <a href={`mailto:${config.contactEmail}`} dir="ltr">{config.contactEmail}</a></p>
+        </>)}
       </div>
     </div>
   );
