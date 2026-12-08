@@ -9,8 +9,19 @@ function Logo() {
   const { t } = useLocale();
   return (
     <span className="flex items-center gap-2.5">
-      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--primary)" /><path d="M32 12 14 22v4h36v-4L32 12Zm-14 18v14h6V30h-6Zm11 0v14h6V30h-6Zm11 0v14h6V30h-6ZM14 48v4h36v-4H14Z" fill="var(--primary-ink)" /><circle cx="48" cy="16" r="5" fill="var(--gold)" /></svg>
-      <span className="text-lg font-semibold tracking-tight">{t('brand.name')}</span>
+      <svg className="logo-mark" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="dalilak-logo-gradient" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#5b21b6" />
+            <stop offset="0.58" stopColor="#9333ea" />
+            <stop offset="1" stopColor="#db2777" />
+          </linearGradient>
+        </defs>
+        <path d="M32 60S13.5 43.8 13.5 27.5a18.5 18.5 0 1 1 37 0C50.5 43.8 32 60 32 60Z" fill="url(#dalilak-logo-gradient)" />
+        <circle cx="32" cy="27.5" r="11" fill="#fff" />
+        <path d="m25.8 27.8 4.2 4.2 8.4-9" fill="none" stroke="#16a34a" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="brand-name text-[1.35rem] leading-none tracking-tight">{t('brand.name')}</span>
     </span>
   );
 }
