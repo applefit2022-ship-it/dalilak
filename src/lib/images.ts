@@ -4,15 +4,15 @@ const px = (id: number) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
 
 export const CATEGORY_IMAGES: Record<string, string> = {
-  civil: px(30849757),
+  civil: px(6153611),
   travel: px(33217375),
   military: px(35923251),
   taxes: px(8962447),
   utilities: px(12274476),
   vehicles: px(36876672),
   realestate: px(20634390),
-  education: px(30775340),
-  health: px(38250860),
+  education: px(8303320),
+  health: px(32160037),
   business: px(8154236),
   police: px(36491384),
   courts: px(32260212),
@@ -22,14 +22,14 @@ export const CATEGORY_IMAGES: Record<string, string> = {
   'banking-payments': px(6016962),
   'shopping-delivery': px(16955622),
   transport: px(35549747),
-  'jobs-freelance': px(8993748),
+  'jobs-freelance': px(8154451),
   'youth-sports': px(31160114),
 };
 
 export const HERO_IMAGES = {
-  main: px(35387548),
-  family: px(8911822),
-  sports: px(31160114),
+  main: px(29678689),
+  family: px(27520671),
+  sports: px(19875973),
   payment: px(5973378),
 };
 
