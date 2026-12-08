@@ -59,7 +59,7 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
   }, [sig]);
 
   const current = catBySlug.get(cat);
-  if (byCategoryRoute && catalog && !current) return <NotFound />;
+  if (byCategoryRoute && catalog && !loading && !current) return <NotFound />;
 
   const title = current ? t('services.inCategory', { name: pick(current, 'title', lang) }) : t('services.title');
   const desc = current ? pick(current, 'desc', lang) : t('services.metaDesc');
@@ -100,7 +100,7 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         })}
       </div>
 
-      <p className="mt-6 text-sm text-muted" role="status" aria-live="polite">{t('services.results', { count: results.length })}</p>
+      <p className="mt-6 text-sm text-muted" role="status" aria-live="polite">{loading ? t('common.loading') : t('services.results', { count: results.length })}</p>
 
       <div ref={list} className="mt-2 rounded-xl border border-line bg-surface px-3 md:px-5">
         {loading && <p className="py-10 text-center text-muted">{t('common.loading')}</p>}
