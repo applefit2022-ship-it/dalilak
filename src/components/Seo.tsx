@@ -39,7 +39,12 @@ export default function Seo({ title, description, path, jsonLd, noindex }: Props
     setMeta('meta[property="og:type"]', 'property', 'og:type', 'website');
     setMeta('meta[property="og:url"]', 'property', 'og:url', url(lang));
     setMeta('meta[property="og:locale"]', 'property', 'og:locale', lang === 'ar' ? 'ar_EG' : 'en_US');
-    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary');
+    setMeta('meta[property="og:image"]', 'property', 'og:image', 'https://images.pexels.com/photos/29678689/pexels-photo-29678689.jpeg?auto=compress&cs=tinysrgb&w=1200');
+    setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', lang === 'ar' ? 'دليلك' : 'Dalilak');
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', full);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', 'https://images.pexels.com/photos/29678689/pexels-photo-29678689.jpeg?auto=compress&cs=tinysrgb&w=1200');
     setLink('canonical', url(lang));
     setLink('alternate', url('ar'), 'ar');
     setLink('alternate', url('en'), 'en');
