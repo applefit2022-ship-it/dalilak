@@ -23,25 +23,41 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
   const q = sp.get('q') || '';
   const cat = byCategoryRoute ? slug || '' : sp.get('cat') || '';
   const sort = (sp.get('sort') as Sort) || 'az';
+  const type = sp.get('type') || '';
+  const popOnly = sp.get('pop') === '1';
 
   const cats = catalog?.categories ?? [];
   const catBySlug = useMemo(() => new Map(cats.map((c) => [c.slug, c])), [cats]);
 
   // Normalised haystack per service (Arabic-aware: diacritics, alef/ya/ta-marbuta variants, digits)
+  // Private services are labelled non-government in their summary/tips.
   const index = useMemo(() => (catalog?.services ?? []).map((s) => {
     const c = catBySlug.get(s.category);
     const hay = normalize([s.title_ar, s.title_en, s.summary_ar, s.summary_en, c?.title_ar, c?.title_en, s.slug.replace(/-/g, ' ')].join(' '));
-    return { s, hay };
+    const priv = /غير حكومية/.test(`${s.summary_ar} ${s.tips_ar}`) || /non-government/i.test(`${s.summary_en} ${s.tips_en}`);
+    return { s, hay, priv };
   }), [catalog, catBySlug]);
 
+  const counts = useMemo(() => {
+    const byCat = new Map<string, number>();
+    let gov = 0; let priv = 0; let pop = 0;
+    index.forEach(({ s, priv: p }) => {
+      byCat.set(s.category, (byCat.get(s.category) ?? 0) + 1);
+      if (p) priv += 1; else gov += 1;
+      if (s.popular) pop += 1;
+    });
+    return { byCat, gov, priv, pop };
+  }, [index]);
+
   const results = useMemo(() => {
-    let r = index.filter(({ s, hay }) => (!cat || s.category === cat) && matches(hay, q)).map((x) => x.s);
+    let r = index.filter(({ s, hay, priv }) => (!cat || s.category === cat) && matches(hay, q)
+      && (!type || (type === 'private' ? priv : !priv)) && (!popOnly || s.popular)).map((x) => x.s);
     const key = (s: (typeof r)[number]) => pick(s, 'title', lang);
     if (sort === 'az') r = [...r].sort((a, b) => key(a).localeCompare(key(b), lang));
     if (sort === 'popular') r = [...r].sort((a, b) => Number(b.popular) - Number(a.popular) || key(a).localeCompare(key(b), lang));
     if (sort === 'new') r = [...r].sort((a, b) => (b.last_verified || '').localeCompare(a.last_verified || '') || key(a).localeCompare(key(b), lang));
     return r;
-  }, [index, q, cat, sort, lang]);
+  }, [index, q, cat, sort, lang, type, popOnly]);
 
   const update = (patch: Record<string, string>) => {
     const next = new URLSearchParams(sp);
@@ -74,7 +90,12 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         <div className="relative">
           <label htmlFor="svc-q" className="sr-only">{t('services.searchLabel')}</label>
           <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input id="svc-q" type="search" value={q} onChange={(e) => update({ q: e.target.value })} placeholder={t('services.placeholder')} className="input ps-12" autoComplete="off" enterKeyHint="search" />
+          <input id="svc-q" type="search" value={q} onChange={(e) => update({ q: e.target.value })} placeholder={t('services.placeholder')} className="input ps-12 pe-12" autoComplete="off" enterKeyHint="search" />
+          {q && (
+            <button type="button" aria-label={t('services.clear')} onClick={() => update({ q: '' })} className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-1 text-muted">
+              <Icon name="close" size={18} />
+            </button>
+          )}
         </div>
         <div>
           <label htmlFor="svc-sort" className="sr-only">{t('services.sort')}</label>
@@ -86,6 +107,19 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         </div>
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label={t('services.type')}>
+        {([['', t('services.typeAll'), counts.gov + counts.priv], ['gov', t('services.typeGov'), counts.gov], ['private', t('services.typePrivate'), counts.priv]] as const).map(([v, label, n]) => (
+          <button key={v || 'all'} type="button" className={`chip cursor-pointer border-0 py-2 ${type === v ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={type === v} onClick={() => update({ type: v })}>{label}{!loading && ` (${n})`}</button>
+        ))}
+        <button type="button" className={`chip cursor-pointer border-0 py-2 ${popOnly ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={popOnly} onClick={() => update({ pop: popOnly ? '' : '1' })}>{t('services.popularOnly')}{!loading && ` (${counts.pop})`}</button>
+        {(q || cat || type || popOnly || sort !== 'az') && !byCategoryRoute && (
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => setSp({}, { replace: true })}>{t('services.clear')}</button>
+        )}
+        {(q || type || popOnly || sort !== 'az') && byCategoryRoute && (
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => setSp({}, { replace: true })}>{t('services.clear')}</button>
+        )}
+      </div>
+
       <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label={t('services.category')}>
         {!byCategoryRoute && (
           <button type="button" className={`chip shrink-0 cursor-pointer border-0 py-2 ${!cat ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={!cat} onClick={() => update({ cat: '' })}>{t('services.all')}</button>
@@ -93,9 +127,9 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         {cats.map((c) => {
           const active = cat === c.slug;
           return byCategoryRoute ? (
-            <Link key={c.id} to={to(`/category/${c.slug}`)} className={`chip shrink-0 py-2 no-underline ${active ? '!bg-primary !text-primary-ink' : ''}`} aria-current={active ? 'page' : undefined}>{pick(c, 'title', lang)}</Link>
+            <Link key={c.id} to={to(`/category/${c.slug}`)} className={`chip shrink-0 py-2 no-underline ${active ? '!bg-primary !text-primary-ink' : ''}`} aria-current={active ? 'page' : undefined}>{pick(c, 'title', lang)}{!loading && ` (${counts.byCat.get(c.slug) ?? 0})`}</Link>
           ) : (
-            <button key={c.id} type="button" className={`chip shrink-0 cursor-pointer border-0 py-2 ${active ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={active} onClick={() => update({ cat: active ? '' : c.slug })}>{pick(c, 'title', lang)}</button>
+            <button key={c.id} type="button" className={`chip shrink-0 cursor-pointer border-0 py-2 ${active ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={active} onClick={() => update({ cat: active ? '' : c.slug })}>{pick(c, 'title', lang)}{!loading && ` (${counts.byCat.get(c.slug) ?? 0})`}</button>
           );
         })}
       </div>
