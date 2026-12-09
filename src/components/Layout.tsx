@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Navigate, Outlet, useLocation, useParams } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { applyLang, isLang, storedLang } from '../i18n';
 import { useLocale } from '../lib/useLocale';
 import { installPressFeedback, loadGsap, prefersReduced } from '../lib/anim';
 import Header from './Header';
-import Footer from './Footer';
+import Footer from './Footer'; import Icon from './Icon';
 
 export default function Layout() {
   const { lang } = useParams();
@@ -19,7 +19,7 @@ export default function Layout() {
 }
 
 function Shell() {
-  const { t } = useLocale();
+  const { t, to } = useLocale();
   const loc = useLocation();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -47,7 +47,7 @@ function Shell() {
       <main id="main" ref={main} tabIndex={-1} className="outline-none">
         <Outlet />
       </main>
-      <Footer />
+      <Footer /> <nav className="bottom-nav" aria-label={t('nav.home')}><NavLink to={to('')} end><Icon name="building" /><span>{t('nav.home')}</span></NavLink><NavLink to={to('/services')}><Icon name="folder" /><span>{t('nav.services')}</span></NavLink><NavLink to={to('/governorates')}><Icon name="map" /><span>{t('nav.governorates')}</span></NavLink><NavLink to={to('/favorites')}><Icon name="heart" /><span>{t('nav.favorites')}</span></NavLink></nav>
     </>
   );
 }
