@@ -1,7 +1,7 @@
 // Category imagery (Pexels). People shown have Egyptian/Arab features;
 // other categories use Egyptian scenes or objects without people.
-const px = (id: number) =>
-  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`;
+const px = (id: number, width = 600) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
 
 export const CATEGORY_IMAGES: Record<string, string> = {
   civil: px(6153611),
@@ -27,7 +27,7 @@ export const CATEGORY_IMAGES: Record<string, string> = {
 };
 
 export const HERO_IMAGES = {
-  main: px(29678689),
+  main: px(29678689, 1000),
   family: px(27520671),
   sports: px(19875973),
   payment: px(5973378),
