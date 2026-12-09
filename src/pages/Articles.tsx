@@ -80,7 +80,7 @@ const ARTICLES = [
 
 export default function Articles() {
   const { slug } = useParams();
-  const { locale, localePath } = useLocale();
+  const { lang: locale, to: localePath } = useLocale();
   const article = ARTICLES.find((item) => item.slug === slug);
 
   if (slug && !article) {
