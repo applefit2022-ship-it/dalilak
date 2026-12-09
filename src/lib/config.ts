@@ -2,7 +2,7 @@ const env = import.meta.env;
 
 export const config = {
   /** Single flag that turns the (reserved) ad slots on. No ad network is integrated in v1. */
-  adsEnabled: false,
+  adsEnabled: true,
   supabaseUrl: (env.VITE_SUPABASE_URL as string | undefined) || '',
   supabaseAnonKey: (env.VITE_SUPABASE_ANON_KEY as string | undefined) || '',
   googleAuth: env.VITE_GOOGLE_AUTH === 'true',
