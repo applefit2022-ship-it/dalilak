@@ -14,6 +14,7 @@ const Auth = lazy(() => import('./pages/Auth'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const TextPage = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.TextPage })));
 const Contact = lazy(() => import('./pages/StaticPages').then((m) => ({ default: m.Contact })));
+const Advertise = lazy(() => import('./pages/Advertise'));
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
 const ServicesAdmin = lazy(() => import('./pages/admin/ServicesAdmin'));
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="services" element={<Services />} />
           <Route path="services/:slug" element={<ServiceDetail />} />
           <Route path="category/:slug" element={<Services byCategoryRoute />} />
+          <Route path="advertise" element={<Advertise />} />
           <Route path="guides" element={<Guides />} />
           <Route path="favorites" element={<Favorites />} />
           <Route path="login" element={<Auth mode="login" />} />
