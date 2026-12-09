@@ -8,6 +8,7 @@ import { useLocale } from './lib/useLocale';
 // Lazy routes (code-splitting). Home is eager for the fastest first paint.
 const Services = lazy(() => import('./pages/Services'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
+const Guides = lazy(() => import('./pages/Guides'));
 const Favorites = lazy(() => import('./pages/Favorites'));
 const Auth = lazy(() => import('./pages/Auth'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="services" element={<Services />} />
           <Route path="services/:slug" element={<ServiceDetail />} />
           <Route path="category/:slug" element={<Services byCategoryRoute />} />
+          <Route path="guides" element={<Guides />} />
           <Route path="favorites" element={<Favorites />} />
           <Route path="login" element={<Auth mode="login" />} />
           <Route path="signup" element={<Auth mode="signup" />} />
