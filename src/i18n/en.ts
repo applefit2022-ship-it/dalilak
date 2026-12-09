@@ -93,11 +93,11 @@ const en = {
   privacy: {
     title: 'Privacy Policy', metaDesc: 'How Dalilak handles your data.',
     body: [
-      'Browsing Dalilak does not require an account. We do not sell your data. Advertising is not currently enabled, and we do not currently run advertising networks.',
+      'Browsing Dalilak does not require an account. We do not sell your data. We use Google Analytics to measure visits, and we may show ads through Google AdSense and clearly labelled direct advertising spaces.',
       'If you create an account we store your email address and the services you save as favorites and your checklist progress. This data is protected by row-level security so that only you can read or change it.',
       'Without an account, your language, theme, favorites (when accounts are disabled) and checklist ticks are stored only in your browser (localStorage) and never leave your device.',
       'Authentication and database hosting are provided by Supabase. You can ask us to delete your account and associated data at any time using the contact page.',
-      'If advertising or analytics are enabled in the future, the provider may use cookies or similar identifiers to measure performance or serve ads. We will update this policy before enabling them and seek your consent where required.',
+      'Google and its partners use cookies to serve ads and measure performance, including personalised ads based on your visits to this or other websites. You can opt out of personalised advertising in Google Ads Settings (adssettings.google.com) or at www.aboutads.info, and delete or block cookies in your browser.',
     ],
   },
   terms: {
