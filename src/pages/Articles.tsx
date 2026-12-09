@@ -110,7 +110,7 @@ export default function Articles() {
           ))}
           <Link
             to={`${localePath('/services')}?q=${encodeURIComponent(article.q)}`}
-            className="mt-6 inline-block rounded-lg bg-brand-600 px-5 py-2.5 font-bold text-white hover:bg-brand-700"
+            className="mt-6 inline-block rounded-lg bg-brand-700 px-5 py-2.5 font-bold text-white hover:bg-brand-700"
           >
             {locale === 'ar' ? 'عرض الخدمة المرتبطة' : 'View the related service'}
           </Link>
