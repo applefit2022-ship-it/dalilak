@@ -88,7 +88,7 @@ export default function Articles() {
       <section className="container-page py-10">
         <Seo title="المقال غير موجود | دليلك" description="المقال المطلوب غير موجود في مقالات دليلك." path="/articles" />
         <h1 className="text-3xl font-extrabold">المقال غير موجود</h1>
-        <Link to={localePath('/articles')} className="mt-4 inline-block font-bold text-brand-700">
+        <Link to={localePath('/articles')} className="mt-4 inline-block font-bold text-primary">
           العودة إلى المقالات
         </Link>
       </section>
@@ -110,7 +110,7 @@ export default function Articles() {
           ))}
           <Link
             to={`${localePath('/services')}?q=${encodeURIComponent(article.q)}`}
-            className="mt-6 inline-block rounded-lg bg-brand-700 px-5 py-2.5 font-bold text-white hover:bg-brand-700"
+            className="mt-6 inline-block rounded-lg bg-primary px-5 py-2.5 font-bold text-white hover:bg-primary"
           >
             {locale === 'ar' ? 'عرض الخدمة المرتبطة' : 'View the related service'}
           </Link>
@@ -135,10 +135,10 @@ export default function Articles() {
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {ARTICLES.map((item) => (
-          <Link key={item.slug} to={localePath(`/articles/${item.slug}`)} className="card block p-5 hover:border-brand-300">
+          <Link key={item.slug} to={localePath(`/articles/${item.slug}`)} className="card block p-5 hover:border-primary">
             <h2 className="text-lg font-extrabold leading-snug">{locale === 'ar' ? item.ar : item.en}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{item.dAr}</p>
-            <span className="mt-3 inline-block font-bold text-brand-700">
+            <span className="mt-3 inline-block font-bold text-primary">
               {locale === 'ar' ? 'اقرأ المقال' : 'Read the article'}
             </span>
           </Link>
