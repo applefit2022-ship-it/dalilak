@@ -50,7 +50,7 @@ export default function Home() {
           <div>
             <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
             <span className="hero-a rv rule-gold mt-3" />
-            <h1 className="hero-a rv mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
+            <h1 className="hero-a mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
             <p className="hero-b rv mt-4 max-w-prose text-lg text-muted">{t('hero.sub')}</p>
             <div className="hero-b rv search-card mt-8 max-w-2xl"><SearchBox large /></div>
             {popular.length > 0 && (
