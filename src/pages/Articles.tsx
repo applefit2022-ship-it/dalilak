@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
-import { useLocale } from '../i18n/LocaleContext';
+import { useLocale } from '../lib/useLocale';
 import Seo from '../components/Seo';
 import AdSlot from '../components/AdSlot';
 
