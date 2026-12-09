@@ -1,7 +1,7 @@
-import { Link, useParams } from 'react-router-dom'
-import { useLocale } from '../i18n/LocaleContext'
-import { Seo } from '../components/Seo'
-import { AdSlot } from '../components/AdSlot'
+import { Link, useParams } from 'react-router-dom';
+import { useLocale } from '../lib/useLocale';
+import Seo from '../components/Seo';
+import AdSlot from '../components/AdSlot';
 
 const GOVS: [string, string, string][] = [
   ['cairo', 'القاهرة', 'Cairo'],
@@ -31,31 +31,31 @@ const GOVS: [string, string, string][] = [
   ['qena', 'قنا', 'Qena'],
   ['north-sinai', 'شمال سيناء', 'North Sinai'],
   ['sohag', 'سوهاج', 'Sohag'],
-]
+];
 
-const TOP = ['بطاقة الرقم القومي', 'جواز سفر', 'شهادة ميلاد', 'فيش', 'تجديد رخصة قيادة', 'تكافل وكرامة']
+const TOP = ['بطاقة الرقم القومي', 'جواز سفر', 'شهادة ميلاد', 'فيش', 'تجديد رخصة قيادة', 'تكافل وكرامة'];
 
 export default function Governorates() {
-  const { slug } = useParams()
-  const { lang, to } = useLocale()
+  const { slug } = useParams();
+  const { lang, to } = useLocale();
 
   if (slug) {
-    const gov = GOVS.find((g) => g[0] === slug)
+    const gov = GOVS.find((g) => g[0] === slug);
     if (!gov) {
       return (
-        <div className="container-page py-10">
-          <h1 className="text-3xl font-extrabold">المحافظة غير موجودة</h1>
-        </div>
-      )
+        <section className="container-page py-10">
+          <h1 className="text-3xl font-black">المحافظة غير موجودة</h1>
+        </section>
+      );
     }
-    const name = lang === 'ar' ? gov[1] : gov[2]
+    const name = lang === 'ar' ? gov[1] : gov[2];
     return (
-      <div className="container-page py-10">
+      <section className="container-page py-10">
         <Seo title={`خدمات ${name} | دليلك`} description={`دليل الخدمات الحكومية في محافظة ${name}: الأوراق المطلوبة والخطوات والرسوم لأهم الخدمات.`} path={`/governorates/${gov[0]}`} />
-        <h1 className="text-3xl font-extrabold">خدمات محافظة {name}</h1>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <h1 className="text-3xl font-black">خدمات محافظة {name}</h1>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {TOP.map((top) => (
-            <Link key={top} to={to(`/services?q=${encodeURIComponent(top)}`)} className="card block p-5 hover:border-primary">
+            <Link key={top} to={to(`/services?q=${encodeURIComponent(top)}`)} className="card block p-5 transition hover:-translate-y-0.5 hover:shadow-md">
               <h2 className="text-lg font-bold">{top} في {name}</h2>
             </Link>
           ))}
@@ -64,22 +64,22 @@ export default function Governorates() {
           أقرب مصلحة حكومية في {name}
         </a>
         <AdSlot id="governorate-bottom" />
-      </div>
-    )
+      </section>
+    );
   }
 
   return (
-    <div className="container-page py-10">
+    <section className="container-page py-10">
       <Seo title="خدمات المحافظات | دليلك" description="تصفح الخدمات الحكومية في جميع محافظات مصر: الأوراق المطلوبة والخطوات والرسوم." path="/governorates" />
-      <h1 className="text-3xl font-extrabold">خدمات المحافظات</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <h1 className="text-3xl font-black">خدمات المحافظات</h1>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {GOVS.map(([govSlug, ar, en]) => (
-          <Link key={govSlug} to={to(`/governorates/${govSlug}`)} className="card block p-5 hover:border-primary">
+          <Link key={govSlug} to={to(`/governorates/${govSlug}`)} className="card block p-5 transition hover:-translate-y-0.5 hover:shadow-md">
             <h2 className="text-lg font-bold">{lang === 'ar' ? ar : en}</h2>
           </Link>
         ))}
       </div>
       <AdSlot id="governorates-bottom" />
-    </div>
-  )
+    </section>
+  );
 }
