@@ -176,7 +176,7 @@ html[lang='ar'] .eyebrow { letter-spacing: 0; text-transform: none; }
 
 }
 
-.print-only { display: none; }
+.print-only { display: none; } .bottom-nav{display:none} @media (max-width:768px){body{padding-bottom:4.6rem}.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom))}.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--muted);font-size:.72rem;font-weight:600;text-decoration:none;padding:.25rem 0}.bottom-nav a svg{width:1.35rem;height:1.35rem}.bottom-nav a.active{color:#7c3aed}}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
