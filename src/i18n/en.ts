@@ -1,7 +1,7 @@
 const en = {
   brand: { name: 'Dalilak', full: 'Dalilak – Egyptian Government Services Guide', tagline: 'Know exactly what to bring before you go.' },
   nav: {
-    home: 'Home', services: 'Services', favorites: 'Favorites', guides: 'Guides', articles: 'Articles', about: 'About', contact: 'Contact',
+    home: 'Home', services: 'Services', favorites: 'Favorites', guides: 'Guides', articles: 'Articles', governorates: 'Governorates', about: 'About', contact: 'Contact',
     login: 'Log in', signup: 'Sign up', logout: 'Log out', admin: 'Admin', menu: 'Menu', closeMenu: 'Close menu',
     language: 'Switch language', langName: 'العربية', theme: 'Toggle light / dark theme', skip: 'Skip to content', main: 'Main navigation',
   },
