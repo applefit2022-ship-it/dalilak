@@ -86,7 +86,7 @@ export default function Articles() {
   if (slug && !article) {
     return (
       <section className="container-page py-10">
-        <Seo title="المقال غير موجود | دليلك" description="المقال المطلوب غير موجود في مقالات دليلك." />
+        <Seo title="المقال غير موجود | دليلك" description="المقال المطلوب غير موجود في مقالات دليلك." path="/articles" />
         <h1 className="text-3xl font-extrabold">المقال غير موجود</h1>
         <Link to={localePath('/articles')} className="mt-4 inline-block font-bold text-brand-700">
           العودة إلى المقالات
@@ -99,7 +99,7 @@ export default function Articles() {
     const title = locale === 'ar' ? article.ar : article.en;
     return (
       <section className="container-page py-10">
-        <Seo title={`${title} | دليلك`} description={article.dAr} />
+        <Seo title={`${title} | دليلك`} description={article.dAr} path={`/articles/${article.slug}`} />
         <article className="mx-auto max-w-3xl">
           <h1 className="text-3xl font-extrabold leading-snug">{title}</h1>
           <p className="mt-3 text-lg text-slate-600">{article.dAr}</p>
@@ -115,7 +115,7 @@ export default function Articles() {
             {locale === 'ar' ? 'عرض الخدمة المرتبطة' : 'View the related service'}
           </Link>
         </article>
-        <AdSlot slot="article-bottom" />
+        <AdSlot id="article-bottom" />
       </section>
     );
   }
@@ -125,6 +125,7 @@ export default function Articles() {
       <Seo
         title="مقالات دليلك | أوراق ورسوم الخدمات"
         description="مقالات تشرح أوراق ورسوم وخطوات أهم الخدمات الحكومية في مصر."
+        path="/articles"
       />
       <h1 className="text-3xl font-extrabold">{locale === 'ar' ? 'مقالات دليلك' : 'Dalilak articles'}</h1>
       <p className="mt-2 text-slate-600">
@@ -143,7 +144,7 @@ export default function Articles() {
           </Link>
         ))}
       </div>
-      <AdSlot slot="articles-bottom" />
+      <AdSlot id="articles-bottom" />
     </section>
   );
 }
