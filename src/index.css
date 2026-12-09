@@ -62,9 +62,9 @@
 }
 html[lang='en'] { --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
 
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; overflow-x: clip; }
 body {
-  background: var(--bg);
+  overflow-x: clip; background: var(--bg);
   color: var(--ink);
   font-family: var(--font-body);
   text-rendering: optimizeLegibility;
