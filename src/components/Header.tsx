@@ -67,6 +67,7 @@ export default function Header() {
     <>
       <NavLink to={to('')} end className={link}>{t('nav.home')}</NavLink>
       <NavLink to={to('/services')} className={link}>{t('nav.services')}</NavLink>
+      <NavLink to={to('/guides')} className={link}>{t('nav.guides')}</NavLink>
       <NavLink to={to('/favorites')} className={link}>{t('nav.favorites')}</NavLink>
       <NavLink to={to('/about')} className={link}>{t('nav.about')}</NavLink>
       <NavLink to={to('/contact')} className={link}>{t('nav.contact')}</NavLink>
