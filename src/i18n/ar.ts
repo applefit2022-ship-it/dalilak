@@ -3,7 +3,7 @@ import type en from './en';
 const ar: typeof en = {
   brand: { name: 'دليلك', full: 'دليلك الحكومي – دليل الخدمات الحكومية المصرية', tagline: 'اعرف بالضبط ما تحتاجه قبل أن تذهب.' },
   nav: {
-    home: 'الرئيسية', services: 'الخدمات', favorites: 'المفضلة', about: 'عن الموقع', contact: 'تواصل معنا',
+    home: 'الرئيسية', services: 'الخدمات', favorites: 'المفضلة', guides: 'أدلة موسمية', about: 'عن الموقع', contact: 'تواصل معنا',
     login: 'تسجيل الدخول', signup: 'إنشاء حساب', logout: 'تسجيل الخروج', admin: 'الإدارة', menu: 'القائمة', closeMenu: 'إغلاق القائمة',
     language: 'تغيير اللغة', langName: 'English', theme: 'تبديل الوضع الفاتح / الداكن', skip: 'تخطَّ إلى المحتوى', main: 'التنقل الرئيسي',
   },
