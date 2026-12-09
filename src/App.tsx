@@ -10,6 +10,7 @@ const Services = lazy(() => import('./pages/Services'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const Guides = lazy(() => import('./pages/Guides'));
 const Articles = lazy(() => import('./pages/Articles'));
+const Governorates = lazy(() => import('./pages/Governorates'));
 const Favorites = lazy(() => import('./pages/Favorites'));
 const Auth = lazy(() => import('./pages/Auth'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -42,6 +43,8 @@ export default function App() {
           <Route path="guides" element={<Guides />} />
           <Route path="articles" element={<Articles />} />
           <Route path="articles/:slug" element={<Articles />} />
+          <Route path="governorates" element={<Governorates />} />
+          <Route path="governorates/:slug" element={<Governorates />} />
           <Route path="favorites" element={<Favorites />} />
           <Route path="login" element={<Auth mode="login" />} />
           <Route path="signup" element={<Auth mode="signup" />} />
