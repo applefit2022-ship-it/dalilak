@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../lib/useLocale';
 import { useCatalog } from '../lib/catalog';
@@ -23,6 +23,27 @@ export default function Home() {
   const counts = new Map<string, number>();
   services.forEach((s) => counts.set(s.category, (counts.get(s.category) || 0) + 1));
   const ar = lang === 'ar';
+
+  // Recently viewed services (recorded on the service page, this device only):
+  // returning visitors continue where they left off instead of searching again.
+  const [recentSlugs, setRecentSlugs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('dalilak.recent') || '[]') as string[]; } catch { return []; }
+  });
+  const recent = recentSlugs
+    .map((slug) => services.find((s) => s.slug === slug))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s))
+    .slice(0, 4);
+  const checklistDone = (id: string, total: number) => {
+    try {
+      const ticked = JSON.parse(localStorage.getItem(`dalilak.check.${id}`) || '[]') as number[];
+      return ticked.filter((i) => i < total).length;
+    } catch { return 0; }
+  };
+  const clearRecent = () => {
+    setRecentSlugs([]);
+    try { localStorage.removeItem('dalilak.recent'); } catch { /* ignore */ }
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'recent_clear');
+  };
 
   useAnim(root, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -82,6 +103,47 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {recent.length > 0 && (
+        <section className="container-page pt-10" aria-labelledby="recent-h">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="recent-h" className="text-2xl">{ar ? 'كمّل من حيث وقفت' : 'Continue where you left off'}</h2>
+              <p className="mt-1 text-sm text-muted">{ar ? 'آخر خدمات شفتها على الجهاز ده، بتقدّم تجهيز أوراقك.' : 'Services you viewed on this device, with your document progress.'}</p>
+            </div>
+            <button type="button" onClick={clearRecent} className="btn btn-quiet btn-sm flex-none">{ar ? 'مسح' : 'Clear'}</button>
+          </div>
+          <ul className="mt-5 flex list-none snap-x gap-3 overflow-x-auto p-0 pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4">
+            {recent.map((s) => {
+              const totalDocs = s.documents.length;
+              const doneDocs = checklistDone(s.id, totalDocs);
+              const pct = totalDocs ? Math.round((doneDocs / totalDocs) * 100) : 0;
+              return (
+                <li key={s.id} className="w-[78%] flex-none snap-start sm:w-auto">
+                  <Link to={to(`/services/${s.slug}`)} className="svc-card no-underline"
+                    onClick={() => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'recent_click', { service: s.slug })}>
+                    <span className="svc-card-media" style={{ height: '6.5rem' }}>
+                      <img src={categoryImage(s.category)} alt="" loading="lazy" />
+                      {catBySlug.get(s.category) && <span className="svc-card-cat">{pick(catBySlug.get(s.category)!, 'title', lang)}</span>}
+                    </span>
+                    <span className="block p-4">
+                      <span className="block font-bold leading-snug text-ink">{pick(s, 'title', lang)}</span>
+                      <span className="mt-3 block h-2 overflow-hidden rounded-full bg-primary-soft" role="progressbar" aria-valuemin={0} aria-valuemax={totalDocs} aria-valuenow={doneDocs}>
+                        <span className="block h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                      </span>
+                      <span className="mt-2 block text-sm font-semibold text-primary">
+                        {doneDocs > 0
+                          ? (ar ? `جهّزت ${doneDocs} من ${totalDocs} ورقة — كمّل الباقي` : `${doneDocs} of ${totalDocs} documents ready — keep going`)
+                          : (ar ? `${totalDocs} ورقة مطلوبة — ابدأ التجهيز` : `${totalDocs} documents needed — start preparing`)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <AskDalilak />
       <section className="container-page py-14" aria-labelledby="cats-h">
