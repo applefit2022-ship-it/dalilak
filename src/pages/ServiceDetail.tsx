@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useLocale } from '../lib/useLocale';
 import { useCatalog } from '../lib/catalog';
@@ -52,6 +52,18 @@ export default function ServiceDetail() {
     () => (catalog?.services ?? []).filter((s) => service && s.category === service.category && s.id !== service.id).slice(0, 3),
     [catalog, service],
   );
+
+  // Remember recently viewed services (this device only) so the homepage can
+  // offer "continue where you left off" with checklist progress.
+  useEffect(() => {
+    if (!service) return;
+    try {
+      const prev = JSON.parse(localStorage.getItem('dalilak.recent') || '[]') as string[];
+      const next = [service.slug, ...prev.filter((s) => s !== service.slug)].slice(0, 8);
+      localStorage.setItem('dalilak.recent', JSON.stringify(next));
+    } catch { /* storage unavailable */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service?.slug]);
 
   // A service added after the bundled seed only appears once live data
   // arrives: show loading, not "not found", until then.
