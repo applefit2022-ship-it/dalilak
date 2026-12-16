@@ -227,6 +227,43 @@ export default function Home() {
           </div>
         </div>
 
+      <section aria-labelledby="faq-h" className="container-page pb-12">
+        <h2 id="faq-h" className="mb-2 text-center text-2xl font-bold">{ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
+        <p className="mb-6 text-center text-muted">{ar ? 'إجابات سريعة قبل ما تروح المصلحة' : 'Quick answers before you head to the office'}</p>
+        <div className="mx-auto grid max-w-3xl gap-3">
+          {[
+            {
+              q: ar ? 'إزاي ألاقي الخدمة اللي محتاجها؟' : 'How do I find the service I need?',
+              a: ar ? 'اكتب اسم الخدمة في البحث فوق — حتى بالعامية زي «بطاقة» أو «جواز سفر» — أو تصفّح التصنيفات، وهتوصل لصفحة الخدمة مباشرة.' : 'Type the service name in the search above — colloquial Arabic works too, like «بطاقة» or «جواز سفر» — or browse the categories to reach the service page directly.',
+            },
+            {
+              q: ar ? 'أعرف منين الأوراق المطلوبة؟' : 'How do I know which documents are required?',
+              a: ar ? 'كل خدمة فيها قائمة بالأوراق المطلوبة وخطوات التقديم. علّم على كل ورقة تجهّزها، واطبع القائمة أو احفظها PDF قبل ما تروح.' : 'Every service lists its required documents and steps. Tick off each document as you prepare it, then print the checklist or save it as a PDF before you go.',
+            },
+            {
+              q: ar ? 'هل الرسوم المكتوبة نهائية؟' : 'Are the fees shown final?',
+              a: ar ? 'الرسوم استرشادية وقد تتغيّر، فتأكّد دائمًا من الجهة الرسمية — هتلاقي رابطها الرسمي داخل صفحة كل خدمة.' : 'Fees are approximate and may change, so always verify with the official authority — its official link is on every service page.',
+            },
+            {
+              q: ar ? 'هل دليلك موقع حكومي رسمي؟' : 'Is Dalilak an official government website?',
+              a: ar ? 'لا، دليلك دليل معلوماتي فقط وغير تابع لأي جهة حكومية. هدفنا نجهّزك بالأوراق والخطوات قبل ما تروح، والتقديم نفسه بيتم عند الجهة الرسمية.' : 'No. Dalilak is an informational guide only and is not affiliated with any government body. We help you prepare your documents and steps; the application itself is done with the official authority.',
+            },
+            {
+              q: ar ? 'إزاي أحفظ خدمة هرجع لها بعدين؟' : 'How do I save a service to come back to?',
+              a: ar ? 'اضغط «أضف إلى المفضلة» في صفحة الخدمة، وكمان آخر خدمات فتحتها بتظهر في الصفحة الرئيسية في قسم «كمّل من حيث وقفت» على نفس الجهاز.' : 'Tap “Add to favourites” on the service page. The last services you opened also appear on the homepage under “Continue where you left off” on the same device.',
+            },
+          ].map((f, i) => (
+            <details key={i} className="group rounded-2xl border border-line bg-raised p-5 shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold [&::-webkit-details-marker]:hidden">
+                <span>{f.q}</span>
+                <span aria-hidden="true" className="shrink-0 text-primary transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-muted">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
         <Disclaimer className="rv-scroll mt-12 max-w-3xl" />
       </section>
     </div>
