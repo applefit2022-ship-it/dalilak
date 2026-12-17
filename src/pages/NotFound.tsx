@@ -36,13 +36,15 @@ export default function NotFound() {
     const services = catalog?.services ?? [];
     const last = decodeURIComponent(loc.pathname.split('/').filter(Boolean).pop() || '');
     const tokens = normalize(last.replace(/-/g, ' ')).split(' ')
-      .filter((w) => w.length > 2 && !['services', 'category', 'articles', 'governorates'].includes(w));
+      .filter((w) => w.length > 2 && !['services', 'category', 'articles', 'governorates', 'page', 'not'].includes(w));
     if (tokens.length) {
       const scored = services
         .map((s) => {
           const slugTokens = new Set(s.slug.split('-'));
-          const title = normalize(`${s.title_ar} ${s.title_en}`);
-          const score = tokens.reduce((n, w) => n + (slugTokens.has(w) ? 2 : 0) + (title.includes(w) ? 1 : 0), 0);
+          // Exact title-word match only: substring matching lets junk tokens
+          // like "not" hit "notarization" and hijack the popular fallback.
+          const titleTokens = new Set(normalize(`${s.title_ar} ${s.title_en}`).split(' '));
+          const score = tokens.reduce((n, w) => n + (slugTokens.has(w) ? 2 : 0) + (titleTokens.has(w) ? 1 : 0), 0);
           return { s, score };
         })
         .filter((x) => x.score > 0)
