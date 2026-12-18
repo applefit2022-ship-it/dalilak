@@ -25,7 +25,8 @@ export default function ServiceDetail() {
   const { checked, toggle, clear } = useChecklist(service?.id);
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const [toast, setToast] = useState('');
+const [toast, setToast] = useState('');
+  const prevDone = useRef<number | null>(null);
 
   // Entrance + scroll-triggered reveals + animated step timeline (direction aware)
   useAnim(root, (g, el) => {
@@ -65,6 +66,15 @@ export default function ServiceDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service?.slug]);
 
+  // Celebrate finishing the document checklist (in-session transition only,
+  // not when returning to an already-completed list) for GA measurement.
+  useEffect(() => {
+    if (total > 0 && done === total && prevDone.current !== null && prevDone.current < total) {
+      (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'checklist_complete', { service: service?.slug, documents: total });
+    }
+    prevDone.current = done;
+  }, [done, total, service?.slug]);
+
   // A service added after the bundled seed only appears once live data
   // arrives: show loading, not "not found", until then.
   if (!service && loading) return <div className="container-page py-20 text-center text-muted">{t('common.loading')}</div>;
@@ -92,6 +102,8 @@ export default function ServiceDetail() {
   };
 
   const onPrint = () => window.print();
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(title + '\n' + (lang === 'ar' ? 'الأوراق المطلوبة:' : 'Required documents:') + '\n' + service.documents.map((d, i) => (i + 1) + '. ' + (lang === 'ar' ? d.ar : d.en)).join('\n') + '\n' + pageUrl)}`;
+  const onWaShare = () => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'checklist_share_click', { service: service.slug });
 
   // Structured data: HowTo + FAQPage
   const docNames = service.documents.map((d) => pick(d, '', lang) || (lang === 'ar' ? d.ar : d.en));
@@ -140,7 +152,7 @@ export default function ServiceDetail() {
           <FavoriteButton serviceId={service.id} />
           <button type="button" className="btn btn-ghost" onClick={onPrint}><Icon name="print" size={20} />{t('service.print')}</button>
           <button type="button" className="btn btn-ghost" onClick={share}><Icon name="share" size={20} />{t('service.share')}</button>
-          <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(title + '\n' + (lang === 'ar' ? 'الأوراق المطلوبة:' : 'Required documents:') + '\n' + service.documents.map((d,i)=>(i+1)+'. '+(lang==='ar'?d.ar:d.en)).join('\n') + '\n' + pageUrl)}`}>
+          <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={waUrl} onClick={onWaShare}>
             {lang === 'ar' ? 'شارك الأوراق واتساب' : 'Share checklist on WhatsApp'}
           </a>
           {config.contactEmail && (
@@ -184,6 +196,26 @@ export default function ServiceDetail() {
                 );
               })}
             </ul>
+            {total > 0 && done === total && (
+              <div className="no-print mt-5 rounded-2xl border border-line bg-primary-soft p-5" role="status">
+                <div className="flex items-start gap-3">
+                  <span className="tile-icon flex-none" aria-hidden="true"><Icon name="badge" /></span>
+                  <div className="min-w-0">
+                    <h3 className="m-0 text-lg">{lang === 'ar' ? 'برافو! جهّزت كل أوراقك' : 'All set — your documents are ready'}</h3>
+                    <p className="mt-1 text-sm text-muted">{lang === 'ar' ? 'راجع الخطوات قبل ما تروح عشان متضيّعش مشوار، وابعت القائمة لحد ممكن يحتاجها — هتوفّر عليه وقت ومشاوير.' : 'Review the steps before you go so you do not waste a trip, and send this checklist to someone who may need it.'}</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary" onClick={() => document.getElementById('steps-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                    {lang === 'ar' ? 'راجع الخطوات' : 'Review the steps'}<Icon name="down" size={18} />
+                  </button>
+                  <a className="btn btn-ghost" target="_blank" rel="noopener noreferrer" href={waUrl} onClick={onWaShare}>
+                    {lang === 'ar' ? 'ابعتها واتساب' : 'Send on WhatsApp'}
+                  </a>
+                  <button type="button" className="btn btn-ghost" onClick={onPrint}><Icon name="print" size={20} />{t('service.print')}</button>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Steps timeline */}
