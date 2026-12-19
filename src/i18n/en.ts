@@ -113,7 +113,7 @@ const en = {
   notFound: { title: 'Page not found', body: 'The page you are looking for does not exist or has moved.', home: 'Go to the home page' },
   footer: { explore: 'Explore', legal: 'Legal', privacy: 'Privacy Policy', terms: 'Terms & Disclaimer', rights: '© {{year}} Dalilak. All rights reserved.' },
   common: { loading: 'Loading…', retry: 'Try again', error: 'Something went wrong.', close: 'Close', external: 'opens in a new tab' },
-  seo: { homeTitle: 'Dalilak – Egyptian Government Services Guide', homeDesc: 'Documents, steps, fees and official links for Egyptian government services: ID card, passport, taxes, utilities and more.' },
+  seo: { homeTitle: 'Dalilak — Your expert friend… tells you what to do, step by step', homeDesc: 'Documents, steps, fees and official links for Egyptian government services: ID card, passport, taxes, utilities and more.' },
 };
 
 export default en;
