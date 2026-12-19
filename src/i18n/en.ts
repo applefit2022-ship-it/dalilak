@@ -1,14 +1,14 @@
 const en = {
-  brand: { name: 'Dalilak', full: 'Dalilak – Egyptian Government Services Guide', tagline: 'Know exactly what to bring before you go.' },
+  brand: { name: 'Dalilak', full: 'Dalilak – Egyptian Government Services Guide', tagline: 'Your expert friend… tells you what to do, step by step.' },
   nav: {
     home: 'Home', services: 'Services', favorites: 'Favorites', guides: 'Guides', articles: 'Articles', governorates: 'Governorates', about: 'About', contact: 'Contact',
     login: 'Log in', signup: 'Sign up', logout: 'Log out', admin: 'Admin', menu: 'Menu', closeMenu: 'Close menu',
     language: 'Switch language', langName: 'العربية', theme: 'Toggle light / dark theme', skip: 'Skip to content', main: 'Main navigation',
   },
   hero: {
-    kicker: 'Egyptian government services, made clear',
-    title: 'Find the service. Bring the right papers. Done in one visit.',
-    sub: 'Documents, steps, fees, duration and official links for the most common government services, in Arabic and English.',
+    kicker: 'Your expert friend for Egyptian government services',
+    title: 'Heading out to get something done? Be ready from the first visit.',
+    sub: 'Your expert friend… tells you what to do, step by step: documents, steps, fees, duration and official links, in Arabic and English.',
     placeholder: 'Search a service, e.g. passport renewal',
     button: 'Search', label: 'Search services', try: 'Try:',
   },
