@@ -28,7 +28,7 @@ export function AskDalilak() {
   return (
     <section className="container-page py-10" aria-labelledby="ask-dalilak-h">
       <h2 id="ask-dalilak-h" className="text-2xl font-extrabold">
-        {lang === 'ar' ? 'اسأل دليلك' : 'Ask Dalilak'}
+        {lang === 'ar' ? 'اسأل صاحبك الخبير' : 'Ask your expert friend'}
       </h2>
       <p className="text-muted mt-2">
         {lang === 'ar'
@@ -41,7 +41,7 @@ export function AskDalilak() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={lang === 'ar' ? 'سؤالك إيه؟' : 'What is your question?'}
-        aria-label={lang === 'ar' ? 'اسأل دليلك' : 'Ask Dalilak'}
+        aria-label={lang === 'ar' ? 'اسأل صاحبك الخبير' : 'Ask your expert friend'}
       />
       {q && results.length > 0 && (
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
