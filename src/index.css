@@ -568,3 +568,6 @@ footer[role='contentinfo'] { background: linear-gradient(180deg, #fdf1dc, #e0f2f
 .svc-card-cat { color: #0b6b74; }
 :root[data-theme='dark'] .svc-card-cat { color: #5fd3c7; }
 @media print { .bottom-nav { display: none !important; } }
+
+.hero-section h1, .hero-title { color: var(--ink); font-weight: 700; }
+@media print { .bottom-nav { display: none !important; } }
