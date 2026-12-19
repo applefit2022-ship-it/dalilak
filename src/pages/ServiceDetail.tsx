@@ -84,6 +84,17 @@ const [toast, setToast] = useState('');
   const summary = pick(service, 'summary', lang);
   const fees = pick(service, 'fees', lang);
   const duration = pick(service, 'duration', lang);
+  // Some services still carry placeholder fees/duration ("الرسوم (تقريبي – يُرجى
+  // التأكد من الجهة الرسمية)") with no actual figure. Never invent a number:
+  // show an honest "varies — confirm officially" line instead, and keep the
+  // placeholder out of the FAQ structured data fed to search engines.
+  const isPlaceholder = (v: string) => !v || (!/\d/.test(v) && /(تقريبي|التأكد من الجهة|approximate|official authority)/i.test(v));
+  const feesDisplay = isPlaceholder(fees)
+    ? (lang === 'ar' ? 'تختلف حسب الحالة — تأكد من الجهة الرسمية قبل ما تروح' : 'Varies by case — confirm with the official authority before you go')
+    : fees;
+  const durationDisplay = isPlaceholder(duration)
+    ? (lang === 'ar' ? 'تختلف حسب الجهة والازدحام — تأكد قبل ما تروح' : 'Varies by office and crowding — confirm before you go')
+    : duration;
   const location = pick(service, 'location', lang);
   const tips = pick(service, 'tips', lang);
   const pageUrl = window.location.href.split('#')[0];
@@ -117,8 +128,8 @@ const [toast, setToast] = useState('');
       '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang,
       mainEntity: [
         { q: lang === 'ar' ? `ما المستندات المطلوبة: ${title}؟` : `What documents are required: ${title}?`, a: docNames.join(lang === 'ar' ? '، ' : ', ') },
-        { q: lang === 'ar' ? 'كم تبلغ الرسوم؟' : 'How much does it cost?', a: fees },
-        { q: lang === 'ar' ? 'كم تستغرق الخدمة؟' : 'How long does it take?', a: duration },
+        { q: lang === 'ar' ? 'كم تبلغ الرسوم؟' : 'How much does it cost?', a: isPlaceholder(fees) ? '' : fees },
+        { q: lang === 'ar' ? 'كم تستغرق الخدمة؟' : 'How long does it take?', a: isPlaceholder(duration) ? '' : duration },
         { q: lang === 'ar' ? 'أين أقدم الطلب؟' : 'Where do I apply?', a: location },
       ].filter((x) => x.a).map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })),
     },
@@ -249,8 +260,8 @@ const [toast, setToast] = useState('');
             <h2 id="info-h" className="text-xl">{t('service.info')}</h2>
             <dl className="mt-3 m-0">
               {[
-                ['coins', t('service.fees'), fees],
-                ['clock', t('service.duration'), duration],
+                ['coins', t('service.fees'), feesDisplay],
+                ['clock', t('service.duration'), durationDisplay],
                 ['map', t('service.location'), location],
               ].map(([icon, label, value]) => (
                 <div key={label} className="info-row flex gap-3 border-b border-line py-3">
