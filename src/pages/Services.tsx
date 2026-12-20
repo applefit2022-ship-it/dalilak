@@ -140,11 +140,23 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         {loading && <p className="py-10 text-center text-muted">{t('common.loading')}</p>}
         {!loading && results.map((s) => <ServiceRow key={s.id} service={s} category={catBySlug.get(s.category)} />)}
         {!loading && results.length === 0 && (
-          <div className="py-14 text-center">
+          <div className="py-12 text-center">
             <Icon name="search" size={36} className="mx-auto text-muted" />
             <h2 className="mt-3 text-xl">{t('services.emptyTitle')}</h2>
-            <p className="mx-auto mt-1 max-w-sm text-muted">{t('services.emptyHint')}</p>
-            <button type="button" className="btn btn-ghost mt-5" onClick={() => setSp(byCategoryRoute ? { } : {}, { replace: true })}>{t('services.clear')}</button>
+            <p className="mx-auto mt-1 max-w-md text-muted">
+              {lang === 'ar'
+                ? 'جرّب كلمة أقصر أو اسم الخدمة زي ما بتقوله في الكلام العادي، أو شيل الفلاتر. ولو لسه مش لاقيها، دي أكثر خدمات الناس بتدور عليها:'
+                : 'Try a shorter word or the everyday name of the service, or clear the filters. Still stuck? These are the services people look for most:'}
+            </p>
+            <div className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2">
+              {index.filter((x) => x.s.popular).slice(0, 6).map(({ s }) => (
+                <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip py-2 no-underline"
+                  onClick={() => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'empty_results_click', { service: s.slug, query: q })}>
+                  {pick(s, 'title', lang)}
+                </Link>
+              ))}
+            </div>
+            <button type="button" className="btn btn-ghost mt-6" onClick={() => setSp({}, { replace: true })}>{t('services.clear')}</button>
           </div>
         )}
       </div>
