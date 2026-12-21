@@ -10,20 +10,38 @@ export function AskDalilak() {
   const { catalog } = useCatalog()
   const [query, setQuery] = useState('')
   const q = query.trim()
+  const ar = lang === 'ar'
 
+  // Rank answers like the hero search — title match first, then most-requested
+  // — instead of catalog order, so "عايز أطلع بطاقة" surfaces the national-ID
+  // services first, not whatever mentions the word somewhere in its summary.
   const results = useMemo(() => {
-    if (!q || !catalog) return []
+    if (!q || !catalog) return [];
+    const nq = normalize(q);
     return catalog.services
-      .filter((s) =>
-        matches(
-          normalize(
-            `${s.title_ar} ${s.title_en} ${s.summary_ar ?? ''} ${s.summary_en ?? ''} ${s.slug.replace(/-/g, ' ')}`,
-          ),
-          q,
-        ),
-      )
+      .map((s) => {
+        const hay = normalize([s.title_ar, s.title_en, s.summary_ar, s.summary_en, s.slug.replace(/-/g, ' ')].join(' '));
+        if (!matches(hay, q)) return null;
+        const title = normalize(pick(s, 'title', lang));
+        const band = title.startsWith(nq) ? 0 : title.includes(nq) ? 1 : 2;
+        return { s, score: band * 2 + (s.popular ? 0 : 1) };
+      })
+      .filter((x): x is { s: Service; score: number } => x !== null)
+      .sort((a, b) => a.score - b.score || pick(a.s, 'title', lang).localeCompare(pick(b.s, 'title', lang), lang))
       .slice(0, 3)
-  }, [catalog, q])
+      .map((x) => x.s);
+  }, [q, catalog, lang])
+  const popular = (catalog?.services ?? []).filter((s) => s.popular).slice(0, 4);
+  // Same honesty rule as the service page: placeholder fees with no figure
+  // must not be presented as if they were an answer.
+  const feesLine = (s: Service) => {
+    const fees = pick(s, 'fees', lang);
+    const placeholder = !fees || (!/\d/.test(fees) && /(تقريبي|التأكد من الجهة|approximate|official authority)/i.test(fees));
+    return placeholder
+      ? (ar ? 'تختلف حسب الحالة — تأكد من الجهة الرسمية' : 'Varies by case — confirm with the official authority')
+      : fees;
+  };
+  const ga = (slug: string) => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'ask_click', { service: slug, query: q });
 
   return (
     <section className="container-page py-10" aria-labelledby="ask-dalilak-h">
@@ -47,13 +65,13 @@ export function AskDalilak() {
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((s) => {
             const summary = pick(s, 'summary', lang)
-            const fees = pick(s, 'fees', lang)
-            return (
+                        return (
               <article key={s.id} className="rounded-xl border border-line bg-surface p-4">
                 <h3 className="font-bold">{pick(s, 'title', lang)}</h3>
                 {summary && <p className="text-muted mt-2 text-sm">{summary}</p>}
-                {fees && <p className="mt-2 text-sm">{fees}</p>}
-                <Link className="btn btn-ghost btn-sm mt-3" to={to(`/services/${s.slug}`)}>
+                <p className="mt-2 text-sm"><strong>{ar ? 'الرسوم:' : 'Fees:'}</strong> {feesLine(s)}</p>
+              <p className="mt-1 text-sm text-muted">{ar ? `${s.documents.length} ورقة مطلوبة` : `${s.documents.length} documents needed`}</p>
+                <Link className="btn btn-ghost btn-sm mt-3" to={to(`/services/${s.slug}`)} onClick={() => ga(s.slug)}>
                   {lang === 'ar' ? 'الأوراق والخطوات' : 'Documents and steps'}
                 </Link>
               </article>
@@ -62,11 +80,14 @@ export function AskDalilak() {
         </div>
       )}
       {q && catalog && results.length === 0 && (
-        <p className="text-muted mt-4">
-          {lang === 'ar'
-            ? 'مش لاقي خدمة مطابقة، جرّب كلمات أبسط.'
-            : 'No matching service found. Try simpler words.'}
-        </p>
+        <div className="mt-4">
+          <p className="text-muted">{ar ? 'مش لاقيها بالكلمة دي، جرّب كلمة أبسط وأنا معاك. أو شوف أكثر خدمات الناس بتسأل عنها:' : 'No matching service — try simpler words, or start with what people ask for most:'}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {popular.map((s) => (
+              <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip py-2 no-underline" onClick={() => ga(s.slug)}>{pick(s, 'title', lang)}</Link>
+            ))}
+          </div>
+        </div>
       )}
     </section>
   )
