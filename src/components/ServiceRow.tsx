@@ -12,7 +12,19 @@ export default function ServiceRow({ service, category, className = '' }: { serv
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-ink">{pick(service, 'title', lang)}</span>
         <span className="mt-0.5 block line-clamp-2 text-sm text-muted">{pick(service, 'summary', lang)}</span>
-        {category && <span className="mt-1.5 inline-block text-xs font-semibold text-[color:var(--gold-ink)]">{pick(category, 'title', lang)}</span>}
+        <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+          {category && <span className="font-semibold text-[color:var(--gold-ink)]">{pick(category, 'title', lang)}</span>}
+          {service.documents?.length > 0 && (
+            <span className="rounded-full bg-primary-soft px-2 py-0.5 font-semibold text-primary">
+              {lang === 'ar' ? `${service.documents.length} ورقة مطلوبة` : `${service.documents.length} documents needed`}
+            </span>
+          )}
+          {service.popular && (
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 font-semibold text-[color:var(--gold-ink)]">
+              {lang === 'ar' ? 'الأكثر طلبًا' : 'Most requested'}
+            </span>
+          )}
+        </span>
       </span>
       <Icon name="arrow" className="row-arrow flip-rtl" size={20} />
     </Link>
