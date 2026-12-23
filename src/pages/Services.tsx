@@ -11,7 +11,7 @@ import ServiceRow from '../components/ServiceRow';
 import AdSlot from '../components/AdSlot';
 import NotFound from './NotFound';
 
-type Sort = 'az' | 'popular' | 'new';
+type Sort = 'relevance' | 'az' | 'popular' | 'new';
 
 export default function Services({ byCategoryRoute = false }: { byCategoryRoute?: boolean }) {
   const { t, lang, to } = useLocale();
@@ -22,7 +22,10 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
 
   const q = sp.get('q') || '';
   const cat = byCategoryRoute ? slug || '' : sp.get('cat') || '';
-  const sort = (sp.get('sort') as Sort) || 'az';
+  const sortParam = sp.get('sort') as Sort | null;
+  // While searching, "best match" is the default (like the hero search and
+  // AskDalilak): alphabetical order buries the service people actually want.
+  const sort: Sort = sortParam || (q ? 'relevance' : 'az');
   const type = sp.get('type') || '';
   const popOnly = sp.get('pop') === '1';
 
@@ -53,6 +56,17 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
     let r = index.filter(({ s, hay, priv }) => (!cat || s.category === cat) && matches(hay, q)
       && (!type || (type === 'private' ? priv : !priv)) && (!popOnly || s.popular)).map((x) => x.s);
     const key = (s: (typeof r)[number]) => pick(s, 'title', lang);
+    if (sort === 'relevance') {
+      // Title match first, then most-requested, then alphabetical. Token-based
+      // so colloquial queries («عايز أطلع بطاقة») still rank by the meaningful word.
+      const tokens = normalize(q).split(' ').filter((w) => w.length > 1);
+      const score = (s: (typeof r)[number]) => {
+        const title = normalize(key(s));
+        const band = !tokens.length ? 2 : tokens.some((w) => title.startsWith(w)) ? 0 : tokens.some((w) => title.includes(w)) ? 1 : 2;
+        return band * 2 + (s.popular ? 0 : 1);
+      };
+      r = [...r].sort((a, b) => score(a) - score(b) || key(a).localeCompare(key(b), lang));
+    }
     if (sort === 'az') r = [...r].sort((a, b) => key(a).localeCompare(key(b), lang));
     if (sort === 'popular') r = [...r].sort((a, b) => Number(b.popular) - Number(a.popular) || key(a).localeCompare(key(b), lang));
     if (sort === 'new') r = [...r].sort((a, b) => (b.last_verified || '').localeCompare(a.last_verified || '') || key(a).localeCompare(key(b), lang));
@@ -99,7 +113,8 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         </div>
         <div>
           <label htmlFor="svc-sort" className="sr-only">{t('services.sort')}</label>
-          <select id="svc-sort" className="select md:w-52" value={sort} onChange={(e) => update({ sort: e.target.value === 'az' ? '' : e.target.value })}>
+          <select id="svc-sort" className="select md:w-52" value={sort} onChange={(e) => update({ sort: e.target.value === (q ? 'relevance' : 'az') ? '' : e.target.value })}>
+            <option value="relevance">{lang === 'ar' ? 'الأقرب لبحثك' : 'Best match'}</option>
             <option value="az">{t('services.sortAz')}</option>
             <option value="popular">{t('services.sortPopular')}</option>
             <option value="new">{t('services.sortNew')}</option>
@@ -112,10 +127,10 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
           <button key={v || 'all'} type="button" className={`chip cursor-pointer border-0 py-2 ${type === v ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={type === v} onClick={() => update({ type: v })}>{label}{!loading && ` (${n})`}</button>
         ))}
         <button type="button" className={`chip cursor-pointer border-0 py-2 ${popOnly ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={popOnly} onClick={() => update({ pop: popOnly ? '' : '1' })}>{t('services.popularOnly')}{!loading && ` (${counts.pop})`}</button>
-        {(q || cat || type || popOnly || sort !== 'az') && !byCategoryRoute && (
+        {(q || cat || type || popOnly || sortParam) && !byCategoryRoute && (
           <button type="button" className="btn btn-quiet btn-sm" onClick={() => setSp({}, { replace: true })}>{t('services.clear')}</button>
         )}
-        {(q || type || popOnly || sort !== 'az') && byCategoryRoute && (
+        {(q || type || popOnly || sortParam) && byCategoryRoute && (
           <button type="button" className="btn btn-quiet btn-sm" onClick={() => setSp({}, { replace: true })}>{t('services.clear')}</button>
         )}
       </div>
