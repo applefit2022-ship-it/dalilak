@@ -3,7 +3,7 @@ import { useLocale } from '../lib/useLocale';
 import AdSlot from './AdSlot';
 
 export default function Footer() {
-  const { t, to } = useLocale();
+  const { t, lang, to } = useLocale();
   return (
     <footer role="contentinfo" className="no-print mt-20 border-t border-line bg-raised">
       <div className="container-page py-10">
@@ -21,6 +21,7 @@ export default function Footer() {
               <li><Link className="text-muted hover:text-primary" to={to('/favorites')}>{t('nav.favorites')}</Link></li>
               <li><Link className="text-muted hover:text-primary" to={to('/about')}>{t('nav.about')}</Link></li>
               <li><Link className="text-muted hover:text-primary" to={to('/contact')}>{t('nav.contact')}</Link></li>
+              <li><Link className="text-muted hover:text-primary" to={to('/advertise')}>{lang === 'ar' ? 'أعلن معنا' : 'Advertise with us'}</Link></li>
             </ul>
           </nav>
           <nav aria-label={t('footer.legal')}>
