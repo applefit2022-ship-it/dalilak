@@ -27,6 +27,9 @@ export default function ServiceDetail() {
   const bar = useRef<HTMLDivElement>(null);
 const [toast, setToast] = useState('');
   const prevDone = useRef<number | null>(null);
+  const [feedback, setFeedback] = useState<'yes' | 'no' | null>(null);
+  useEffect(() => { try { const saved = slug ? localStorage.getItem(`dalilak.feedback.${slug}`) : null; setFeedback(saved === 'yes' || saved === 'no' ? saved : null); } catch { setFeedback(null); } }, [slug]);
+  const chooseFeedback = (choice: 'yes' | 'no') => { setFeedback(choice); try { if (slug) localStorage.setItem(`dalilak.feedback.${slug}`, choice); } catch { /* device-only feedback */ } (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'service_feedback', { service: slug, helpful: choice }); };
 
   // Entrance + scroll-triggered reveals + animated step timeline (direction aware)
   useAnim(root, (g, el) => {
@@ -294,6 +297,24 @@ const [toast, setToast] = useState('');
         </aside>
       </div>
 
+      <section aria-labelledby="feedback-h" className="rv-scroll mt-12 max-w-3xl rounded-xl border border-line bg-surface p-5">
+        <h2 id="feedback-h" className="text-xl">{lang === 'ar' ? 'المعلومات دي ساعدتك؟' : 'Was this information helpful?'}</h2>
+        <p className="mt-2 text-muted">{lang === 'ar' ? 'رأيك بيخلّينا نراجع الخدمة ونحدّثها أول بأول.' : 'Your feedback helps us review and keep this service up to date.'}</p>
+        {feedback ? ( <> <p className="mt-4 font-semibold text-primary">{lang === 'ar' ? 'شكرًا! رأيك وصلنا وهنراجع الخدمة.' : 'Thanks! We got your feedback and will review this service.'}</p>
+          {feedback === 'no' && ( <a className="mt-2 inline-block font-semibold text-primary underline" href={`mailto:Applefit2022@gmail.com?subject=${encodeURIComponent(lang === 'ar' ? `تحديث معلومات خدمة: ${title}` : `Outdated info: ${title}`)}&body=${encodeURIComponent(lang === 'ar' ? `مرحبًا،
+
+المعلومة اللي اتغيّرت في خدمة «${title}» هي:
+
+
+رابط الصفحة: ${window.location.href}` : `Hello,
+
+What changed on the "${title}" service page:
+
+
+Page link: ${window.location.href}`)}`} onClick={() => { (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'service_feedback_report_click', { service: service.slug }); }}>{lang === 'ar' ? 'بلّغنا إيه اللي اتغيّر' : 'Tell us what changed'}</a>
+                                )} </> ) : (
+      <div className="mt-4 flex flex-wrap gap-3"> <button type="button" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary" onClick={() => chooseFeedback('yes')}>{lang === 'ar' ? 'نعم، ساعدتني' : 'Yes, it helped'}</button>
+        <button type="button" className="rounded-full border border-primary px-5 py-2.5 font-semibold text-primary hover:bg-primary-soft" onClick={() => chooseFeedback('no')}>{lang === 'ar' ? 'لا، محتاجة تحديث' : 'No, it needs an update'}</button> </div> )} </section>
       <Disclaimer className="rv-scroll mt-12 max-w-3xl" />
 
       {related.length > 0 && (
