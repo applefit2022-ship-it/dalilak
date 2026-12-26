@@ -40,7 +40,7 @@ const T = {
 const pages = []; // {lang, path, title, desc, body, ld}
 for (const lang of ['ar', 'en']) {
   const t = T[lang], k = (o, f) => o[`${f}_${lang}`];
-  pages.push({ lang, path: '', title: t.home, desc: t.homeDesc, body: `<h1>${esc(t.home)}</h1><p>${esc(t.homeDesc)}</p>` });
+  const pop = catalog.services.filter((s) => s.popular).slice(0, 12);   pages.push({ lang, path: '', title: t.home, desc: t.homeDesc, body: `<h1>${esc(t.home)}</h1><p>${esc(t.homeDesc)}</p><h2>${lang === 'ar' ? 'الأكثر طلبًا' : 'Most requested'}</h2><ul>${pop.map((s) => `<li><a href="${base}${lang}/services/${s.slug}/">${esc(k(s, 'title'))}</a></li>`).join('')}</ul><h2>${lang === 'ar' ? 'أقسام الخدمات' : 'Service categories'}</h2><ul>${catalog.categories.map((c) => `<li><a href="${base}${lang}/category/${c.slug}/">${esc(k(c, 'title'))}</a></li>`).join('')}</ul><p><a href="${base}${lang}/services/">${esc(t.services)}</a> · <a href="${base}${lang}/articles/">${lang === 'ar' ? 'مقالات' : 'Articles'}</a> · <a href="${base}${lang}/guides/">${lang === 'ar' ? 'أدلة موسمية' : 'Seasonal guides'}</a> · <a href="${base}${lang}/governorates/">${lang === 'ar' ? 'المحافظات' : 'Governorates'}</a></p>` });
   pages.push({ lang, path: 'services', title: `${t.services} | ${t.brand}`, desc: t.servicesDesc, body: `<h1>${esc(t.services)}</h1><ul>${catalog.services.map((s) => `<li><a href="${base}${lang}/services/${s.slug}/">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   for (const [p, key] of [['about', 'about'], ['privacy', 'privacy'], ['terms', 'terms'], ['contact', 'contact']])
     pages.push({ lang, path: p, title: `${t[key]} | ${t.brand}`, desc: t[key], body: `<h1>${esc(t[key])}</h1>` });
@@ -71,15 +71,15 @@ for (const lang of ['ar', 'en']) {
   }
   for (const s of catalog.services) {
     const docs = s.documents.map((d) => d[lang]), steps = s.steps.map((d) => d[lang]);
-    const ld = [
+    const cat = catalog.categories.find((c) => c.slug === s.category); const related = catalog.services.filter((x) => x.category === s.category && x.slug !== s.slug).sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0)).slice(0, 6); const ld = [
       { '@context': 'https://schema.org', '@type': 'HowTo', name: k(s, 'title'), description: k(s, 'summary'), inLanguage: lang,
         step: steps.map((n, i) => ({ '@type': 'HowToStep', position: i + 1, name: n })), supply: docs.map((n) => ({ '@type': 'HowToSupply', name: n })) },
       { '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: lang, mainEntity: [
         [`${t.docs}`, docs.join(lang === 'ar' ? '، ' : ', ')], [t.fees, k(s, 'fees')], [t.dur, k(s, 'duration')], [t.loc, k(s, 'location')],
-      ].filter((x) => x[1]).map(([q, a]) => ({ '@type': 'Question', name: `${k(s, 'title')}: ${q}`, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      ].filter((x) => x[1]).map(([q, a]) => ({ '@type': 'Question', name: `${k(s, 'title')}: ${q}`, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [ { '@type': 'ListItem', position: 1, name: t.brand, item: `${site}${lang}/` }, ...(cat ? [{ '@type': 'ListItem', position: 2, name: k(cat, 'title'), item: `${site}${lang}/category/${cat.slug}/` }] : []), { '@type': 'ListItem', position: cat ? 3 : 2, name: k(s, 'title'), item: `${site}${lang}/services/${s.slug}/` }, ] },
     ];
     pages.push({ lang, path: `services/${s.slug}`, lastmod: (s.updated_at || s.last_verified || '').slice(0,10), title: lang === 'ar' ? `${k(s, 'title')} – الأوراق المطلوبة والخطوات والرسوم | ${t.brand}` : `${k(s, 'title')} – Documents, Steps & Fees | ${t.brand}`, desc: `${k(s, 'summary')} ${t.disc}`.slice(0, 300), ld,
-      body: `<h1>${esc(k(s, 'title'))}</h1><p>${esc(k(s, 'summary'))}</p><h2>${t.docs}</h2><ul>${docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul><h2>${t.steps}</h2><ol>${steps.map((d) => `<li>${esc(d)}</li>`).join('')}</ol><h2>${t.fees}</h2><p>${esc(k(s, 'fees'))}</p><h2>${t.dur}</h2><p>${esc(k(s, 'duration'))}</p><h2>${t.loc}</h2><p>${esc(k(s, 'location'))}</p><p><em>${esc(t.disc)}</em></p>` });
+      body: `<h1>${esc(k(s, 'title'))}</h1><p>${esc(k(s, 'summary'))}</p><h2>${t.docs}</h2><ul>${docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul><h2>${t.steps}</h2><ol>${steps.map((d) => `<li>${esc(d)}</li>`).join('')}</ol><h2>${t.fees}</h2><p>${esc(k(s, 'fees'))}</p><h2>${t.dur}</h2><p>${esc(k(s, 'duration'))}</p><h2>${t.loc}</h2><p>${esc(k(s, 'location'))}</p><p><em>${esc(t.disc)}</em></p>${related.length ? `<h2>${lang === 'ar' ? 'خدمات ذات صلة' : 'Related services'}</h2><ul>${related.map((x) => `<li><a href="${base}${lang}/services/${x.slug}/">${esc(k(x, 'title'))}</a></li>`).join('')}</ul>` : ''}${cat ? `<p><a href="${base}${lang}/category/${cat.slug}/">${esc(k(cat, 'title'))}</a></p>` : ''}` });
   }
 }
 
