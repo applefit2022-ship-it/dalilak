@@ -313,8 +313,8 @@ What changed on the "${title}" service page:
 
 Page link: ${window.location.href}`)}`} onClick={() => { (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'service_feedback_report_click', { service: service.slug }); }}>{lang === 'ar' ? 'بلّغنا إيه اللي اتغيّر' : 'Tell us what changed'}</a>
                                 )} </> ) : (
-      <div className="mt-4 flex flex-wrap gap-3"> <button type="button" className="rounded-full bg-primary px-5 py-2.5 font-semibold text-on-primary" onClick={() => chooseFeedback('yes')}>{lang === 'ar' ? 'نعم، ساعدتني' : 'Yes, it helped'}</button>
-        <button type="button" className="rounded-full border border-primary px-5 py-2.5 font-semibold text-primary hover:bg-primary-soft" onClick={() => chooseFeedback('no')}>{lang === 'ar' ? 'لا، محتاجة تحديث' : 'No, it needs an update'}</button> </div> )} </section>
+      <div className="mt-4 flex flex-wrap gap-3"> <button type="button" className="btn btn-primary" onClick={() => chooseFeedback('yes')}>{lang === 'ar' ? 'نعم، ساعدتني' : 'Yes, it helped'}</button>
+        <button type="button" className="btn btn-ghost" onClick={() => chooseFeedback('no')}>{lang === 'ar' ? 'لا، محتاجة تحديث' : 'No, it needs an update'}</button> </div> )} </section>
       <Disclaimer className="rv-scroll mt-12 max-w-3xl" />
 
       {related.length > 0 && (
