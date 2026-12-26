@@ -9,7 +9,8 @@ const dist = 'dist';
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const site = (process.env.SITE_URL || `http://localhost:4173${base}`).replace(/\/?$/, '/');
 const seed = JSON.parse(readFileSync('src/data/seed.json', 'utf8'));
-
+// SEO must cover the LIVE catalogue (309 services), not only the bundled seed (50).
+// Fetch published categories/services from Supabase at build time; fall back to seed offline.
 let catalog = seed;
 try {
   const url0 = process.env.VITE_SUPABASE_URL, key = process.env.VITE_SUPABASE_ANON_KEY;
@@ -40,13 +41,33 @@ const pages = []; // {lang, path, title, desc, body, ld}
 for (const lang of ['ar', 'en']) {
   const t = T[lang], k = (o, f) => o[`${f}_${lang}`];
   pages.push({ lang, path: '', title: t.home, desc: t.homeDesc, body: `<h1>${esc(t.home)}</h1><p>${esc(t.homeDesc)}</p>` });
-  pages.push({ lang, path: 'services', title: `${t.services} | ${t.brand}`, desc: t.servicesDesc, body: `<h1>${esc(t.services)}</h1><ul>${catalog.services.map((s) => `<li><a href="${base}${lang}/services/${s.slug}">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
+  pages.push({ lang, path: 'services', title: `${t.services} | ${t.brand}`, desc: t.servicesDesc, body: `<h1>${esc(t.services)}</h1><ul>${catalog.services.map((s) => `<li><a href="${base}${lang}/services/${s.slug}/">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   for (const [p, key] of [['about', 'about'], ['privacy', 'privacy'], ['terms', 'terms'], ['contact', 'contact']])
     pages.push({ lang, path: p, title: `${t[key]} | ${t.brand}`, desc: t[key], body: `<h1>${esc(t[key])}</h1>` });
+  // Hub pages added after the first SEO pass; they must be static + in the sitemap too,
+  // otherwise Google only finds them via JS-rendered links (guides/articles/governorates/advertise).
+  const hub = (path, titleAr, titleEn, descAr, descEn, links) => pages.push({ lang, path,
+    title: `${lang === 'ar' ? titleAr : titleEn} | ${t.brand}`, desc: lang === 'ar' ? descAr : descEn,
+    body: `<h1>${esc(lang === 'ar' ? titleAr : titleEn)}</h1><p>${esc(lang === 'ar' ? descAr : descEn)}</p><ul>${links.map(([p, a, e]) => `<li><a href="${base}${lang}/${p}/">${esc(lang === 'ar' ? a : e)}</a></li>`).join('')}</ul>` });
+  hub('guides', 'أدلة موسمية', 'Seasonal guides', 'أدلة دليلك الموسمية: تنسيق الجامعات، قرعة الحج، التقديم للمدارس، تجديد الرخص.', 'Dalilak seasonal guides: university coordination, Hajj lottery, school admission, licence renewal.',
+    [['services', 'كل الخدمات', 'All services']]);
+  const ARTICLES = [['passport-fees-egypt', 'رسوم جواز السفر في مصر 2026', 'Egypt passport fees'], ['national-id-documents', 'أوراق استخراج وتجديد بطاقة الرقم القومي', 'National ID documents'], ['criminal-record-fish', 'ازاي تطلع فيش وتشبيه؟', 'Criminal record certificate'], ['birth-certificate-egypt', 'استخراج شهادة ميلاد كمبيوتر', 'Birth certificate'], ['driving-licence-renewal', 'تجديد رخصة القيادة: الأوراق والخطوات', 'Driving licence renewal'], ['takaful-karama', 'التقديم في تكافل وكرامة', 'Takaful and Karama']];
+  hub('articles', 'مقالات دليلك', 'Dalilak articles', 'مقالات عن أوراق ورسوم وخطوات أهم الخدمات الحكومية في مصر.', 'Articles on documents, fees and steps for key Egyptian government services.',
+    ARTICLES.map(([s, a, e]) => [`articles/${s}`, a, e]));
+  for (const [s, a, e] of ARTICLES)
+    pages.push({ lang, path: `articles/${s}`, title: `${lang === 'ar' ? a : e} | ${t.brand}`, desc: lang === 'ar' ? a : e, body: `<h1>${esc(lang === 'ar' ? a : e)}</h1><p><a href="${base}${lang}/services/">${esc(t.services)}</a></p>` });
+  const GOVS = [['cairo','القاهرة','Cairo'],['giza','الجيزة','Giza'],['alexandria','الإسكندرية','Alexandria'],['dakahlia','الدقهلية','Dakahlia'],['red-sea','البحر الأحمر','Red Sea'],['beheira','البحيرة','Beheira'],['faiyum','الفيوم','Faiyum'],['gharbia','الغربية','Gharbia'],['ismailia','الإسماعيلية','Ismailia'],['menofia','المنوفية','Menofia'],['minya','المنيا','Minya'],['qalyubia','القليوبية','Qalyubia'],['new-valley','الوادي الجديد','New Valley'],['suez','السويس','Suez'],['aswan','أسوان','Aswan'],['asyut','أسيوط','Asyut'],['beni-suef','بني سويف','Beni Suef'],['port-said','بورسعيد','Port Said'],['damietta','دمياط','Damietta'],['sharqia','الشرقية','Sharqia'],['south-sinai','جنوب سيناء','South Sinai'],['kafr-el-sheikh','كفر الشيخ','Kafr El Sheikh'],['matrouh','مطروح','Matrouh'],['luxor','الأقصر','Luxor'],['qena','قنا','Qena'],['north-sinai','شمال سيناء','North Sinai'],['sohag','سوهاج','Sohag']];
+  hub('governorates', 'خدمات المحافظات', 'Governorate services', 'خدمات حكومية في كل محافظات مصر بالأوراق والخطوات والرسوم.', 'Government services in every Egyptian governorate.',
+    GOVS.map(([s, a, e]) => [`governorates/${s}`, a, e]));
+  for (const [s, a, e] of GOVS)
+    pages.push({ lang, path: `governorates/${s}`, title: lang === 'ar' ? `خدمات ${a} | ${t.brand}` : `${e} services | ${t.brand}`,
+      desc: lang === 'ar' ? `أوراق وخطوات ورسوم الخدمات الحكومية في محافظة ${a}.` : `Documents, steps and fees for government services in ${e}.`,
+      body: `<h1>${esc(lang === 'ar' ? `خدمات محافظة ${a}` : `${e} services`)}</h1><p><a href="${base}${lang}/services/">${esc(t.services)}</a></p>` });
+  hub('advertise', 'أعلن معنا', 'Advertise with us', 'مساحات إعلانية على دليلك، دليل الخدمات الحكومية المصرية.', 'Advertising spaces on Dalilak, the Egyptian government services guide.', []);
   for (const c of catalog.categories) {
     const list = catalog.services.filter((s) => s.category === c.slug);
     pages.push({ lang, path: `category/${c.slug}`, title: `${t.cat} ${k(c, 'title')} | ${t.brand}`, desc: k(c, 'desc'),
-      body: `<h1>${esc(k(c, 'title'))}</h1><p>${esc(k(c, 'desc'))}</p><ul>${list.map((s) => `<li><a href="${base}${lang}/services/${s.slug}">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
+      body: `<h1>${esc(k(c, 'title'))}</h1><p>${esc(k(c, 'desc'))}</p><ul>${list.map((s) => `<li><a href="${base}${lang}/services/${s.slug}/">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   }
   for (const s of catalog.services) {
     const docs = s.documents.map((d) => d[lang]), steps = s.steps.map((d) => d[lang]);
@@ -63,7 +84,13 @@ for (const lang of ['ar', 'en']) {
 }
 
 const t2 = (lang) => T[lang].brand;
-const url = (lang, path) => `${site}${lang}${path ? '/' + path : ''}`;
+// GitHub Pages serves each static route as a directory index, so the slash-less form
+// 301-redirects to the trailing-slash form. Canonical/hreflang/sitemap URLs must use the
+// trailing slash, otherwise every sitemap URL is a redirect and canonicals mismatch the served URL.
+const url = (lang, path) => `${site}${lang}/${path ? path + '/' : ''}`;
+// Guard against duplicate lang+path entries (duplicate <loc> in sitemap).
+const seen = new Set();
+for (let i = pages.length - 1; i >= 0; i--) { const k = `${pages[i].lang}/${pages[i].path}`; if (seen.has(k)) pages.splice(i, 1); else seen.add(k); }
 for (const p of pages) {
   const alts = ['ar', 'en'].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l, p.path)}" />`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('ar', p.path)}" />`;
   const head = `<title>${esc(p.title)}</title><meta name="description" content="${esc(p.desc)}" /><link rel="canonical" href="${url(p.lang, p.path)}" />${alts}` +
@@ -81,8 +108,8 @@ for (const p of pages) {
 }
 
 copyFileSync(join(dist, 'index.html'), join(dist, '404.html')); // SPA fallback for unknown deep links / admin / auth routes
-const urls = pages.map((p) => `<url><loc>${url(p.lang, p.path)}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}<changefreq>${p.path === '' ? 'daily' : 'weekly'}</changefreq><priority>${p.path === '' ? '1.0' : p.path.startsWith('services/') ? '0.8' : '0.6'}</priority>${['ar', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(l, p.path)}"/>`).join('')}</url>`).join('');
-writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>`);
+const urls = pages.map((p) => `<url><loc>${esc(url(p.lang, p.path))}</loc>${p.lastmod ? `<lastmod>${p.lastmod}</lastmod>` : ''}<changefreq>${p.path === '' ? 'daily' : 'weekly'}</changefreq><priority>${p.path === '' ? '1.0' : p.path.startsWith('services/') ? '0.8' : '0.6'}</priority>${['ar', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(url(l, p.path))}"/>`).join('')}</url>`).join('\n');
+writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`);
 const robotsPath = join(dist, 'robots.txt');
 writeFileSync(robotsPath, readFileSync(robotsPath, 'utf8').replace('__SITE_URL__', site).replace('Disallow: /admin', `Disallow: ${base}ar/admin\nDisallow: ${base}en/admin`));
 console.log(`postbuild: ${pages.length} static pages, sitemap, 404.html`);
