@@ -66,11 +66,14 @@ export default function Home() {
 
   const tourSlugs = ['civil', 'travel', 'vehicles', 'health'];
   const tour = tourSlugs.map((slug) => catBySlug.get(slug)).filter(Boolean) as NonNullable<ReturnType<typeof catBySlug.get>>[];
+  // Active tour step drives heading/description/link (React state), so the
+  // copy can never lag behind the crossfading image/counter.
+  const [activeTour, setActiveTour] = useState(0);
 
   useAnim(root, ({ gsap, ScrollTrigger }, el) => {
     gsap.to('.cine-hero-img', { scale: 1.16, ease: 'none',
       scrollTrigger: { trigger: '.cine-hero', start: 'top top', end: 'bottom top', scrub: true } });
-    const slides = gsap.utils.toArray<HTMLElement>('.tour-slide', el);
+    const slides = gsap.utils.toArray<HTMLElement>('.tour-media', el);
     if (slides.length < 2) return;
     const count = el.querySelector('.tour-count');
     const bar = el.querySelector<HTMLElement>('.tour-progress > span');
@@ -78,8 +81,11 @@ export default function Home() {
       trigger: '.tour', start: 'top top', end: `+=${slides.length * 700}`,
       pin: true, scrub: 0.6, anticipatePin: 1,
       onUpdate: (self) => {
-        const i = Math.min(slides.length, Math.floor(self.progress * slides.length) + 1);
-        if (count) count.textContent = `${String(i).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        // Timeline has slides.length-1 crossfades; the active step flips at
+        // each crossfade midpoint, matching the image the visitor sees.
+        const idx = Math.min(slides.length - 1, Math.round(self.progress * (slides.length - 1)));
+        setActiveTour((prev) => (prev === idx ? prev : idx));
+        if (count) count.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
         if (bar) bar.style.width = `${Math.max(100 / slides.length, self.progress * 100)}%`;
       },
     }});
@@ -107,7 +113,7 @@ export default function Home() {
         <div className="container-page relative py-16 md:py-28">
           <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
           <span className="hero-a rv rule-gold mt-3" />
-          <h1 className="hero-a mt-5 max-w-4xl">{t('hero.title')}</h1>
+          <h1 className="hero-a cine-title mt-5">{t('hero.title')}</h1>
           <p className="hero-b rv hero-sub mt-4 max-w-prose text-lg">{t('hero.sub')}</p>
           <div className="hero-b rv search-card relative z-30 mt-8 max-w-2xl"><SearchBox large /></div>
           {popular.length > 0 && (
@@ -233,10 +239,12 @@ export default function Home() {
       {tour.length > 1 && (
         <section className="tour" aria-label={t('home.categories')}>
           <div className="tour-stage">
-            {tour.map((c) => (
-              <article key={c.id} className="tour-slide">
-                <img src={categoryImage(c.slug)} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
-                <span className="tour-shade" aria-hidden="true" />
+            {tour.map((c, i) => (
+              <article key={c.id} className={`tour-slide${i === activeTour ? ' is-active' : ''}`}>
+                <div className="tour-media" aria-hidden="true">
+                  <img src={categoryImage(c.slug)} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
+                  <span className="tour-shade" />
+                </div>
                 <div className="tour-copy container-page relative">
                   <h3>{pick(c, 'title', lang)}</h3>
                   <p>{pick(c, 'desc', lang) || t('home.servicesCount', { count: counts.get(c.slug) || 0 })}</p>
