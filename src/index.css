@@ -594,8 +594,8 @@ img { background: var(--primary-soft); }
 .cine-hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.02); will-change:transform; z-index:-2; }
 .cine-hero-shade { position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,rgb(7 47 52/.62),rgb(11 107 116/.55) 55%,rgb(7 47 52/.82)); }
 .cine-hero .eyebrow { color:#ffd9a0; }
-.cine-hero h1 { color:#fff; font-size:clamp(2.6rem,1.8rem+5.2vw,5.2rem); line-height:1.18; text-wrap:balance; text-shadow:0 2px 24px rgb(0 0 0/.35); }
-.cine-hero .hero-sub { color:rgb(255 255 255/.92); }
+.cine-hero .cine-title { color:#fff; font-size:clamp(2.5rem,11vw,5.75rem); font-weight:800; line-height:1.22; max-width:56rem; text-wrap:balance; overflow-wrap:break-word; text-shadow:0 2px 24px rgb(0 0 0/.35); }
+.cine-hero .hero-sub { color:rgb(255 255 255/.92); font-size:clamp(1.05rem,2.2vw,1.3rem); line-height:1.7; }
 .cine-hero .chip { background:rgb(255 255 255/.14); color:#fff; border-color:rgb(255 255 255/.35); backdrop-filter:blur(6px); }
 .cine-hero .stat-pill { background:rgb(255 255 255/.12); border:1px solid rgb(255 255 255/.25); backdrop-filter:blur(6px); }
 .cine-hero .stat-pill dt { color:rgb(255 255 255/.85); }
@@ -606,11 +606,20 @@ img { background: var(--primary-soft); }
 .tour-stage { position:relative; min-height:100svh; }
 .tour-slide { position:relative; min-height:62svh; display:flex; align-items:flex-end; }
 html[data-motion='on'] .tour-stage { height:100svh; min-height:34rem; }
-html[data-motion='on'] .tour-slide { position:absolute; inset:0; min-height:0; opacity:0; visibility:hidden; }
-html[data-motion='on'] .tour-slide:first-child { opacity:1; visibility:visible; }
-.tour-slide img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+html[data-motion='on'] .tour-slide { position:absolute; inset:0; min-height:0; }
+html[data-motion='on'] .tour-slide.is-active { z-index:2; }
+.tour-media { position:absolute; inset:0; }
+html[data-motion='on'] .tour-media { opacity:0; visibility:hidden; }
+html[data-motion='on'] .tour-slide:first-child .tour-media { opacity:1; visibility:visible; }
+.tour-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .tour-shade { position:absolute; inset:0; background:linear-gradient(180deg,rgb(7 51 58/.25),rgb(7 51 58/.78)); }
-.tour-copy { position:relative; padding-block:4.5rem; }
+.tour-copy { position:relative; z-index:3; padding-block:4.5rem; }
+/* Copy follows the React active step: only the active slide's heading,
+   description and link are visible/clickable while pinned. Under reduced
+   motion (data-motion='off') slides stack and every copy stays visible. */
+html[data-motion='on'] .tour-copy { opacity:0; visibility:hidden; transform:translateY(14px); pointer-events:none; transition:opacity .45s ease,transform .45s ease,visibility 0s linear .45s; }
+html[data-motion='on'] .tour-slide.is-active .tour-copy { opacity:1; visibility:visible; transform:none; pointer-events:auto; transition:opacity .45s ease,transform .45s ease; }
+@media (prefers-reduced-motion: reduce){ .tour-copy{transition:none;transform:none} }
 .tour-copy h3 { font-size:clamp(2.4rem,1.6rem+5vw,4.8rem); line-height:1.15; color:#fff; text-wrap:balance; }
 .tour-copy p { color:rgb(255 255 255/.9); max-width:36rem; margin-top:.75rem; font-size:1.125rem; }
 .tour-meta { position:absolute; inset-inline:0; bottom:1.25rem; z-index:5; }
