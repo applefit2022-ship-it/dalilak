@@ -64,6 +64,33 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalog?.services.length]);
 
+  const tourSlugs = ['civil', 'travel', 'vehicles', 'health'];
+  const tour = tourSlugs.map((slug) => catBySlug.get(slug)).filter(Boolean) as NonNullable<ReturnType<typeof catBySlug.get>>[];
+
+  useAnim(root, ({ gsap, ScrollTrigger }, el) => {
+    gsap.to('.cine-hero-img', { scale: 1.16, ease: 'none',
+      scrollTrigger: { trigger: '.cine-hero', start: 'top top', end: 'bottom top', scrub: true } });
+    const slides = gsap.utils.toArray<HTMLElement>('.tour-slide', el);
+    if (slides.length < 2) return;
+    const count = el.querySelector('.tour-count');
+    const bar = el.querySelector<HTMLElement>('.tour-progress > span');
+    const tl = gsap.timeline({ scrollTrigger: {
+      trigger: '.tour', start: 'top top', end: `+=${slides.length * 700}`,
+      pin: true, scrub: 0.6, anticipatePin: 1,
+      onUpdate: (self) => {
+        const i = Math.min(slides.length, Math.floor(self.progress * slides.length) + 1);
+        if (count) count.textContent = `${String(i).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        if (bar) bar.style.width = `${Math.max(100 / slides.length, self.progress * 100)}%`;
+      },
+    }});
+    slides.forEach((slide, i) => {
+      if (i === 0) return;
+      tl.to(slides[i - 1], { autoAlpha: 0, scale: 1.04, duration: 1 }, i - 1)
+        .fromTo(slide, { autoAlpha: 0, scale: 1.08 }, { autoAlpha: 1, scale: 1, duration: 1 }, i - 1);
+    });
+    void ScrollTrigger;
+  }, [tour.length]);
+
   const stats = [
     { n: services.length, label: ar ? 'خدمة موثقة' : 'documented services' },
     { n: cats.length, label: ar ? 'قسم' : 'categories' },
@@ -74,41 +101,35 @@ export default function Home() {
     <div ref={root}>
       <Seo title={t('seo.homeTitle')} description={t('seo.homeDesc')} path="/" />
 
-      <section className="hero-section relative overflow-hidden border-b border-line">
-        <div className="container-page relative grid items-center gap-10 py-12 md:py-20 lg:grid-cols-2">
-          <div>
-            <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
-            <span className="hero-a rv rule-gold mt-3" />
-            <h1 className="hero-a mt-5 max-w-3xl text-3xl">{t('hero.title')}</h1>
-            <p className="hero-b rv mt-4 max-w-prose text-lg text-muted">{t('hero.sub')}</p>
-            <div className="hero-b rv search-card relative z-30 mt-8 max-w-2xl"><SearchBox large /></div>
-            {popular.length > 0 && (
-              <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-muted">
-                <span>{t('hero.try')}</span>
-                {popular.slice(0, 3).map((s) => (
-                  <Link key={s.id} to={to(`/services/${s.slug}`)} className="chip no-underline">{pick(s, 'title', lang)}</Link>
-                ))}
-              </p>
-            )}
-            <dl className="hero-b rv mt-8 flex flex-wrap gap-3">
-              {stats.map((st, i) => (
-                <div key={st.label} className="stat-pill">
-                  <dt className="order-2 text-sm text-muted">{st.label}</dt>
-                  <dd ref={(el) => { statRefs.current[i] = el; }} className="order-1 text-2xl font-bold text-primary">{st.n || '…'}</dd>
-                </div>
+      <section className="cine-hero border-b border-line">
+        <img className="cine-hero-img" src={HERO_IMAGES.main} alt="" loading="eager" fetchPriority="high" width={1600} height={1000} />
+        <span className="cine-hero-shade" aria-hidden="true" />
+        <div className="container-page relative py-16 md:py-28">
+          <p className="hero-a rv eyebrow">{t('hero.kicker')}</p>
+          <span className="hero-a rv rule-gold mt-3" />
+          <h1 className="hero-a mt-5 max-w-4xl">{t('hero.title')}</h1>
+          <p className="hero-b rv hero-sub mt-4 max-w-prose text-lg">{t('hero.sub')}</p>
+          <div className="hero-b rv search-card relative z-30 mt-8 max-w-2xl"><SearchBox large /></div>
+          {popular.length > 0 && (
+            <p className="hero-b rv mt-5 flex flex-wrap items-center gap-2 text-sm text-white/85">
+              <span>{t('hero.try')}</span>
+              {popular.slice(0, 3).map((sv) => (
+                <Link key={sv.id} to={to(`/services/${sv.slug}`)} className="chip no-underline">{pick(sv, 'title', lang)}</Link>
               ))}
-            </dl>
-          </div>
-
-          <div className="hero-deco rv hero-collage" aria-hidden="true">
-            <img className="hero-img-main" src={HERO_IMAGES.main} alt="" loading="eager" fetchPriority="high" width={1200} height={900} />
-            <img className="hero-img-small hero-img-a" src={HERO_IMAGES.family} alt="" loading="lazy" />
-            <img className="hero-img-small hero-img-b" src={HERO_IMAGES.sports} alt="" loading="lazy" />
-            <div className="hero-badge">
-              <span className="hero-badge-check"><Icon name="check" size={18} /></span>
-              <span>{ar ? 'جاهز من أول زيارة، من غير ما ترجع تاني' : 'Ready first time — no second trip'}</span>
-            </div>
-          </div>
+            </p>
+          )}
+          <dl className="hero-b rv mt-8 flex flex-wrap gap-3">
+            {stats.map((st, i) => (
+              <div key={st.label} className="stat-pill">
+                <dt className="order-2 text-sm">{st.label}</dt>
+                <dd ref={(el) => { statRefs.current[i] = el; }} className="order-1 text-2xl font-bold">{st.n || '…'}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="hero-b rv cine-badge">
+            <span className="hero-badge-check"><Icon name="check" size={18} /></span>
+            <span>{ar ? 'جاهز من أول زيارة، من غير ما ترجع تاني' : 'Ready first time — no second trip'}</span>
+          </p>
         </div>
       </section>
 
@@ -208,6 +229,29 @@ export default function Home() {
         </div>
       </section>
 
+
+      {tour.length > 1 && (
+        <section className="tour" aria-label={t('home.categories')}>
+          <div className="tour-stage">
+            {tour.map((c) => (
+              <article key={c.id} className="tour-slide">
+                <img src={categoryImage(c.slug)} alt="" loading="lazy" decoding="async" width={1600} height={1000} />
+                <span className="tour-shade" aria-hidden="true" />
+                <div className="tour-copy container-page relative">
+                  <h3>{pick(c, 'title', lang)}</h3>
+                  <p>{pick(c, 'desc', lang) || t('home.servicesCount', { count: counts.get(c.slug) || 0 })}</p>
+                  <Link to={to(`/category/${c.slug}`)} className="btn btn-primary mt-6 no-underline">{t('home.viewAll')}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
+                </div>
+              </article>
+            ))}
+            <div className="tour-meta container-page">
+              <p className="tour-count" aria-hidden="true">01 / {String(tour.length).padStart(2, '0')}</p>
+              <div className="tour-progress" aria-hidden="true"><span /></div>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="container-page py-14" aria-labelledby="how-h">
         <h2 id="how-h" className="rv-scroll text-2xl">{t('home.how')}</h2>
         <ol className="mt-8 grid list-none gap-4 p-0 md:grid-cols-3">
@@ -227,7 +271,7 @@ export default function Home() {
         </ol>
 
         <div className="rv-scroll cta-banner mt-14">
-          <img src={HERO_IMAGES.main} alt="" loading="lazy" decoding="async" width={1200} height={600} />
+          <img src={HERO_IMAGES.payment} alt="" loading="lazy" decoding="async" width={1200} height={600} />
           <span className="cta-shade" />
           <div className="relative max-w-2xl">
             <h2 className="text-2xl text-white">{ar ? 'كل اللي تحتاجه، عند صاحبك الخبير' : 'Everything you need, with your expert friend'}</h2>
@@ -275,6 +319,8 @@ export default function Home() {
 
         <Disclaimer className="rv-scroll mt-12 max-w-3xl" />
       </section>
+
+      <div className="giant-name" aria-hidden="true"><span>{ar ? 'دليلك' : 'Dalilak'}</span></div>
     </div>
   );
 }
