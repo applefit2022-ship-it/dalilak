@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../lib/useLocale';
 import { useCatalog } from '../lib/catalog';
 import { pick } from '../lib/types';
-import { inlineStart, revealOnScroll, useAnim } from '../lib/anim';
+import { countTo, inlineStart, revealOnScroll, useAnim } from '../lib/anim';
 import { categoryImage, HERO_IMAGES } from '../lib/images';
 import Seo from '../components/Seo';
 import SearchBox from '../components/SearchBox';
@@ -56,6 +56,14 @@ export default function Home() {
     revealOnScroll(g, el, '.rv-scroll');
   }, [catalog?.categories.length]);
 
+  const statRefs = useRef<(HTMLElement | null)[]>([]);
+  useEffect(() => {
+    if (!catalog) return;
+    [services.length, cats.length, services.filter((x) => x.popular).length]
+      .forEach((n, i) => { void countTo(statRefs.current[i], n); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catalog?.services.length]);
+
   const stats = [
     { n: services.length, label: ar ? 'خدمة موثقة' : 'documented services' },
     { n: cats.length, label: ar ? 'قسم' : 'categories' },
@@ -83,22 +91,22 @@ export default function Home() {
               </p>
             )}
             <dl className="hero-b rv mt-8 flex flex-wrap gap-3">
-              {stats.map((st) => (
+              {stats.map((st, i) => (
                 <div key={st.label} className="stat-pill">
                   <dt className="order-2 text-sm text-muted">{st.label}</dt>
-                  <dd className="order-1 text-2xl font-bold text-primary">{st.n || '…'}</dd>
+                  <dd ref={(el) => { statRefs.current[i] = el; }} className="order-1 text-2xl font-bold text-primary">{st.n || '…'}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
           <div className="hero-deco rv hero-collage" aria-hidden="true">
-            <img className="hero-img-main" src={HERO_IMAGES.main} alt="" loading="eager" />
+            <img className="hero-img-main" src={HERO_IMAGES.main} alt="" loading="eager" fetchPriority="high" width={1200} height={900} />
             <img className="hero-img-small hero-img-a" src={HERO_IMAGES.family} alt="" loading="lazy" />
             <img className="hero-img-small hero-img-b" src={HERO_IMAGES.sports} alt="" loading="lazy" />
             <div className="hero-badge">
               <span className="hero-badge-check"><Icon name="check" size={18} /></span>
-              <span>{ar ? 'أوراقك جاهزة من أول زيارة' : 'Ready from the first visit'}</span>
+              <span>{ar ? 'جاهز من أول زيارة، من غير ما ترجع تاني' : 'Ready first time — no second trip'}</span>
             </div>
           </div>
         </div>
@@ -123,7 +131,7 @@ export default function Home() {
                   <Link to={to(`/services/${s.slug}`)} className="svc-card no-underline"
                     onClick={() => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'recent_click', { service: s.slug })}>
                     <span className="svc-card-media" style={{ height: '6.5rem' }}>
-                      <img src={categoryImage(s.category)} alt="" loading="lazy" />
+                      <img src={categoryImage(s.category)} alt="" loading="lazy" decoding="async" width={800} height={600} />
                       {catBySlug.get(s.category) && <span className="svc-card-cat">{pick(catBySlug.get(s.category)!, 'title', lang)}</span>}
                     </span>
                     <span className="block p-4">
@@ -151,11 +159,12 @@ export default function Home() {
           <h2 id="cats-h" className="text-2xl">{t('home.categories')}</h2>
           <p className="mt-2 text-muted">{t('home.categoriesSub')}</p>
         </div>
-        <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:gap-4 lg:grid-cols-4">
+        <ul className="mt-8 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:gap-4 lg:grid-cols-4" aria-busy={!catalog}>
+          {!catalog && [0,1,2,3,4,5,6,7].map((i) => <li key={i} className="skeleton skeleton-card" aria-hidden="true" />)}
           {cats.map((c) => (
             <li key={c.id} className="rv-scroll">
               <Link to={to(`/category/${c.slug}`)} className="cat-card no-underline">
-                <img src={categoryImage(c.slug)} alt="" loading="lazy" />
+                <img src={categoryImage(c.slug)} alt="" loading="lazy" decoding="async" width={800} height={600} />
                 <span className="cat-card-shade" />
                 <span className="cat-card-icon"><Icon name={c.icon} size={20} /></span>
                 <span className="cat-card-text">
@@ -183,7 +192,7 @@ export default function Home() {
                 <li key={s.id} className="rv-scroll">
                   <Link to={to(`/services/${s.slug}`)} className="svc-card no-underline">
                     <span className="svc-card-media">
-                      <img src={categoryImage(s.category)} alt="" loading="lazy" />
+                      <img src={categoryImage(s.category)} alt="" loading="lazy" decoding="async" width={800} height={600} />
                       {c && <span className="svc-card-cat">{pick(c, 'title', lang)}</span>}
                     </span>
                     <span className="block p-4">
@@ -208,7 +217,7 @@ export default function Home() {
             { n: 3, img: HERO_IMAGES.family },
           ].map(({ n, img }) => (
             <li key={n} className="rv-scroll how-card">
-              <span className="how-card-media"><img src={img} alt="" loading="lazy" /><span className="how-num">{n}</span></span>
+              <span className="how-card-media"><img src={img} alt="" loading="lazy" decoding="async" width={800} height={600} /><span className="how-num">{n}</span></span>
               <span className="block p-5">
                 <span className="block text-lg font-bold">{t(`home.how${n}t`)}</span>
                 <span className="mt-1 block text-muted">{t(`home.how${n}d`)}</span>
@@ -218,11 +227,11 @@ export default function Home() {
         </ol>
 
         <div className="rv-scroll cta-banner mt-14">
-          <img src={HERO_IMAGES.main} alt="" loading="lazy" />
+          <img src={HERO_IMAGES.main} alt="" loading="lazy" decoding="async" width={1200} height={600} />
           <span className="cta-shade" />
           <div className="relative max-w-2xl">
-            <h2 className="text-2xl text-white">{ar ? 'كل الخدمات في مكان واحد' : 'Every service in one place'}</h2>
-            <p className="mt-2 text-white/90">{ar ? 'حكومية وغير حكومية، بالمستندات والخطوات والرسوم والروابط الرسمية.' : 'Government and non-government, with documents, steps, fees and official links.'}</p>
+            <h2 className="text-2xl text-white">{ar ? 'كل اللي تحتاجه، عند صاحبك الخبير' : 'Everything you need, with your expert friend'}</h2>
+            <p className="mt-2 text-white/90">{ar ? 'خدمات حكومية وغير حكومية، أقولك فيها الأوراق والخطوات والرسوم بصراحة، وبالروابط الرسمية.' : 'Government and non-government services, with honest fees, clear steps and official links.'}</p>
             <Link to={to('/services')} className="btn btn-primary mt-5 no-underline">{t('home.viewAll')}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
           </div>
         </div>
