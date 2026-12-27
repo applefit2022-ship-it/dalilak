@@ -100,13 +100,13 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
       <h1 className="text-2xl md:text-3xl">{title}</h1>
       {current && <p className="mt-2 max-w-prose text-muted">{desc}</p>}
 
-      <div className="mt-8 grid gap-3 md:grid-cols-[1fr_auto]">
+      <div className="svc-sticky mt-8"><div className="grid gap-3 md:grid-cols-[1fr_auto]">
         <div className="relative">
           <label htmlFor="svc-q" className="sr-only">{t('services.searchLabel')}</label>
           <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted" />
           <input id="svc-q" type="search" value={q} onChange={(e) => update({ q: e.target.value })} placeholder={t('services.placeholder')} className="input ps-12 pe-12" autoComplete="off" enterKeyHint="search" />
           {q && (
-            <button type="button" aria-label={t('services.clear')} onClick={() => update({ q: '' })} className="absolute end-3 top-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-1 text-muted">
+            <button type="button" aria-label={t('services.clear')} onClick={() => update({ q: '' })} className="absolute end-1 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center border-0 bg-transparent text-muted">
               <Icon name="close" size={18} />
             </button>
           )}
@@ -135,6 +135,7 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
         )}
       </div>
 
+      </div>
       <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-wrap md:px-0" role="group" aria-label={t('services.category')}>
         {!byCategoryRoute && (
           <button type="button" className={`chip shrink-0 cursor-pointer border-0 py-2 ${!cat ? '!bg-primary !text-primary-ink' : ''}`} aria-pressed={!cat} onClick={() => update({ cat: '' })}>{t('services.all')}</button>
@@ -152,7 +153,11 @@ export default function Services({ byCategoryRoute = false }: { byCategoryRoute?
       <p className="mt-6 text-sm text-muted" role="status" aria-live="polite">{loading ? t('common.loading') : t('services.results', { count: results.length })}</p>
 
       <div ref={list} className="mt-2 rounded-xl border border-line bg-surface px-3 md:px-5">
-        {loading && <p className="py-10 text-center text-muted">{t('common.loading')}</p>}
+        {loading && (
+          <div aria-busy="true" aria-label={t('common.loading')}>
+            {[0,1,2,3,4,5].map((i) => <div key={i} className="skeleton skeleton-row" aria-hidden="true" />)}
+          </div>
+        )}
         {!loading && results.map((s) => <ServiceRow key={s.id} service={s} category={catBySlug.get(s.category)} />)}
         {!loading && results.length === 0 && (
           <div className="py-12 text-center">
