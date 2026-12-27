@@ -8,7 +8,7 @@ export default function ServiceRow({ service, category, className = '' }: { serv
   const { to, lang } = useLocale();
   return (
     <Link to={to(`/services/${service.slug}`)} className={`row-link ${className}`} data-service-row>
-      <img className="row-thumb" src={categoryImage(service.category)} alt="" loading="lazy" />
+      <img className="row-thumb" src={categoryImage(service.category)} alt="" loading="lazy" decoding="async" width={160} height={160} />
       <span className="min-w-0 flex-1">
         <span className="block text-base font-semibold text-ink">{pick(service, 'title', lang)}</span>
         <span className="mt-0.5 block line-clamp-2 text-sm text-muted">{pick(service, 'summary', lang)}</span>

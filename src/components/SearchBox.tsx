@@ -68,6 +68,7 @@ export default function SearchBox({ large = false }: { large?: boolean }) {
   };
 
   const showList = open && suggestions.length > 0;
+  const showEmpty = open && query.length >= 2 && suggestions.length === 0 && !!catalog;
 
   return (
     <form role="search" onSubmit={submit} className="relative flex w-full gap-2" aria-label={t('hero.label')}>
@@ -84,6 +85,15 @@ export default function SearchBox({ large = false }: { large?: boolean }) {
           aria-activedescendant={active >= 0 ? `search-suggestion-${active}` : undefined}
           className={`input ps-12 ${large ? 'min-h-[3.5rem] text-lg' : ''}`}
         />
+        <span className="sr-only" role="status" aria-live="polite">
+          {showList && query ? (ar ? `${suggestions.length} خدمة مطابقة لبحثك` : `${suggestions.length} matching services`) : ''}
+        </span>
+        {showEmpty && (
+          <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-line bg-surface p-4 text-start shadow-lg" role="status">
+            <p className="m-0 font-bold text-ink">{ar ? `مفيش خدمة بالاسم ده: «${query}»` : `No service matches “${query}”`}</p>
+            <p className="m-0 mt-1 text-sm text-muted">{ar ? 'جرّب كلمة أقصر أو الاسم اللي بتقوله في الكلام العادي، زي «بطاقة» أو «جواز».' : 'Try a shorter word or the everyday name, like “ID” or “passport”.'}</p>
+          </div>
+        )}
         {showList && (
           <div id="search-suggestions" role="listbox" aria-label={ar ? 'اقتراحات البحث' : 'Search suggestions'}
             className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-line bg-surface text-start shadow-[0_28px_50px_-20px_rgba(60,20,110,0.45)]">

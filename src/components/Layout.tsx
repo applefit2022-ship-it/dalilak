@@ -55,7 +55,42 @@ function Shell() {
         <NavLink to={to('/governorates')}><Icon name="map" size={22} /><span>{t('nav.governorates')}</span></NavLink>
         <NavLink to={to('/favorites')}><Icon name="heart" size={22} /><span>{t('nav.favorites')}</span></NavLink>
       </nav>
+      <ScrollChrome />
       <InstallPrompt />
+    </>
+  );
+}
+
+/** Back-to-top (long service lists) + reading progress on long-form pages.
+ *  UI/UX Pro Max: navigation pattern + feedback; reduced-motion safe. */
+function ScrollChrome() {
+  const { lang } = useLocale();
+  const loc = useLocation();
+  const [show, setShow] = useState(false);
+  const [prog, setProg] = useState(0);
+  const longForm = /\/(articles|guides|services\/[^/]+)(\/|$)/.test(loc.pathname);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        setShow(window.scrollY > 700);
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        setProg(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [loc.pathname]);
+  return (
+    <>
+      {longForm && prog > 0 && <div className="read-progress no-print" style={{ transform: `scaleX(${prog})` }} aria-hidden="true" />}
+      <button type="button" className={`back-top no-print ${show ? 'show' : ''}`}
+        aria-label={lang === 'ar' ? 'ارجع لأعلى الصفحة' : 'Back to top'} aria-hidden={!show} tabIndex={show ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' })}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+      </button>
     </>
   );
 }
@@ -142,7 +177,7 @@ function InstallPrompt() {
   return (
     <div role="dialog" aria-label={ar ? 'تثبيت دليلك' : 'Install Dalilak'}
       className={`no-print fixed inset-x-3 bottom-[calc(5.4rem+env(safe-area-inset-bottom))] z-[60] rounded-2xl p-4 text-white shadow-2xl transition-all duration-500 md:inset-x-auto md:bottom-6 md:end-6 md:w-96 ${entered ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}
-      style={{ background: 'linear-gradient(135deg,#0b6b74,#0e8a7d 62%,#12a08a)' }}>
+      style={{ background: 'linear-gradient(135deg,#084e55,#0b6b74 55%,#0e8a7d)' }}>
       <button type="button" onClick={dismiss} aria-label={ar ? 'إغلاق' : 'Close'}
         className="absolute end-2 top-2 cursor-pointer border-0 bg-transparent p-1.5 text-white/80 hover:text-white">
         <Icon name="close" size={18} />
@@ -155,14 +190,14 @@ function InstallPrompt() {
           <p className="m-0 mt-1 text-sm text-white/90">
             {ios
               ? (ar ? 'اضغط زر المشاركة في المتصفح، وبعدين «إضافة إلى الشاشة الرئيسية» عشان توصلك كل الخدمات بضغطة واحدة.' : 'Tap the browser share button, then “Add to Home Screen” for one-tap access to every service.')
-              : (ar ? 'صاحبك الخبير معاك بضغطة واحدة، من غير ما تدور على اللينك كل مرة.' : 'Your expert friend, one tap away — no hunting for the link each time.')}
+              : (ar ? 'وصول سريع لكل الخدمات من شاشتك الرئيسية، من غير ما تدور على اللينك كل مرة.' : 'Quick access to every service from your home screen, without hunting for the link each time.')}
           </p>
         </div>
       </div>
       {!ios && (
         <div className="mt-3 flex gap-2">
           <button type="button" onClick={install}
-            className="flex-1 cursor-pointer rounded-xl border-0 bg-white px-4 py-2.5 font-bold text-[#0b6b74]">
+            className="flex-1 cursor-pointer rounded-xl border-0 bg-white px-4 py-2.5 font-bold text-[#084e55]">
             {ar ? 'تثبيت التطبيق' : 'Install app'}
           </button>
           <button type="button" onClick={dismiss}
