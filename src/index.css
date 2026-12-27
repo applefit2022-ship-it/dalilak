@@ -558,3 +558,33 @@ a.chip, button.chip { min-height: 2.75rem; padding-inline: 1rem; }
   .skeleton { animation: none; }
   .btn:active:not(:disabled), a.chip:active, .tile:active, .svc-card:active, .cat-card:active { transform: none; }
 }
+
+/* ── UI/UX Pro Max pass 2 (2026-12-27): deeper layer, identity unchanged ── */
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: rgb(242 169 59 / .45); }
+.svc-card, .cat-card, .how-card { height: 100%; }
+.svc-card { display: flex; flex-direction: column; }
+.svc-card > span:last-child { flex: 1; display: flex; flex-direction: column; }
+.svc-card-more { margin-top: auto; padding-top: .8rem; }
+img { background: var(--primary-soft); }
+/* Sticky search/filters on services (skill: navigation + forms) */
+.svc-sticky { position: sticky; top: 0; z-index: 40; margin-inline: -.5rem; padding: .75rem .5rem .5rem;
+  background: color-mix(in srgb, var(--bg, #fff8ec) 92%, transparent); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line); border-radius: 0 0 1rem 1rem; }
+/* Back to top + reading progress */
+.back-top { position: fixed; inset-inline-end: 1rem; bottom: calc(5.6rem + env(safe-area-inset-bottom)); z-index: 55;
+  width: 3rem; height: 3rem; border-radius: 999px; border: 0; cursor: pointer; display: grid; place-items: center;
+  background: var(--gradient-brand); color: #fff; box-shadow: 0 14px 28px -12px rgb(11 107 116 / .8);
+  opacity: 0; pointer-events: none; transform: translateY(.5rem); transition: opacity .25s ease, transform .25s ease; }
+.back-top.show { opacity: 1; pointer-events: auto; transform: none; }
+@media (min-width: 769px) { .back-top { bottom: 1.5rem; } }
+.read-progress { position: fixed; top: 0; inset-inline-start: 0; height: 3px; z-index: 70; width: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--coral)); transform-origin: left; }
+[dir='rtl'] .read-progress { transform-origin: right; }
+/* Skeleton rows/cards actually used while catalog loads (aria-busy regions) */
+.skeleton-row { min-height: 4.25rem; margin-block: .5rem; }
+.skeleton-card { min-height: 11rem; }
+.stat-pill dd { font-variant-numeric: tabular-nums; min-width: 3ch; }
+@media print { .back-top, .read-progress, .svc-sticky { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .back-top { transition: none; } }
