@@ -45,7 +45,32 @@ export default function Home() {
     (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'recent_clear');
   };
 
-  useAnim(root, ({ gsap }) => {
+    // Share-the-site card: word of mouth is Dalilak's free growth channel, so
+  // give happy visitors a one-tap WhatsApp / copy-link / native-share path.
+  const [copied, setCopied] = useState(false);
+  const shareUrl = 'https://is.gd/dalilak';
+  const shareText = ar
+    ? 'قبل ما تروح أي مصلحة، شوف دليلك الحكومي: الأوراق المطلوبة والخطوات والرسوم والروابط الرسمية، عشان تخلّص من أول زيارة.'
+    : 'Before any government office visit, check Dalilak: required documents, steps, fees and official links, so you finish in one visit.';
+  const trackShare = (method: string) =>
+    (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'share_site_click', { method });
+  const copyShareLink = async () => {
+    trackShare('copy');
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch { /* clipboard unavailable: the visible short link still works */ }
+  };
+  const nativeShare = async () => {
+    trackShare('native');
+    try {
+      if (navigator.share) await navigator.share({ title: ar ? 'دليلك الحكومي' : 'Dalilak', text: shareText, url: shareUrl });
+      else await copyShareLink();
+    } catch { /* visitor cancelled the share sheet */ }
+  };
+
+useAnim(root, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.fromTo('.hero-a', { opacity: 0, x: inlineStart(22) }, { opacity: 1, x: 0, duration: 0.6, stagger: 0.09 })
       .fromTo('.hero-b', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.08 }, '-=0.3')
@@ -287,6 +312,35 @@ export default function Home() {
             <Link to={to('/services')} className="btn btn-primary mt-5 no-underline">{t('home.viewAll')}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
           </div>
         </div>
+
+
+      <div className="rv-scroll mt-10 rounded-3xl border border-line bg-raised p-6 shadow-sm md:p-8">
+        <h2 className="text-2xl">{ar ? 'ابعت دليلك لحد محتاجه' : 'Send Dalilak to someone who needs it'}</h2>
+        <p className="mt-2 max-w-prose text-muted">
+          {ar
+            ? 'تعرف حد رايح يخلّص مصلحة قريب؟ ابعت له دليلك، يعرف الأوراق والخطوات قبل ما يروح، ويوفّر على نفسه مشوار زيادة.'
+            : 'Know someone heading to a government office soon? Send them Dalilak so they know the documents and steps before they go — and skip the extra trip.'}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <a
+            className="btn btn-primary min-h-[44px] no-underline"
+            href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackShare('whatsapp')}
+          >
+            {ar ? 'ابعت واتساب' : 'Send on WhatsApp'}
+          </a>
+          <button type="button" className="btn btn-ghost min-h-[44px]" onClick={copyShareLink}>
+            {copied ? (ar ? 'اتنسخ الرابط ✓' : 'Link copied ✓') : (ar ? 'انسخ الرابط' : 'Copy link')}
+          </button>
+          <button type="button" className="btn btn-ghost min-h-[44px]" onClick={nativeShare}>
+            <Icon name="share" size={18} />{ar ? 'شارك' : 'Share'}
+          </button>
+          <span className="text-sm font-semibold text-primary" dir="ltr">{shareUrl}</span>
+        </div>
+        <span className="sr-only" aria-live="polite">{copied ? (ar ? 'اتنسخ الرابط' : 'Link copied') : ''}</span>
+      </div>
 
       <section aria-labelledby="faq-h" className="container-page pb-12">
         <h2 id="faq-h" className="mb-2 text-center text-2xl font-bold">{ar ? 'أسئلة شائعة' : 'Frequently asked questions'}</h2>
