@@ -19,6 +19,13 @@ export default function Home() {
   const cats = catalog?.categories ?? [];
   const services = catalog?.services ?? [];
   const popular = services.filter((s) => s.popular).slice(0, 8);
+  // Freshest services first (by last verification): daily expansion keeps
+  // adding services, so surface the newest additions on the homepage to
+  // reward return visits and give new pages internal links.
+  const newest = [...services]
+    .filter((s) => s.last_verified)
+    .sort((a, b) => (b.last_verified || '').localeCompare(a.last_verified || ''))
+    .slice(0, 4);
   const catBySlug = new Map(cats.map((c) => [c.slug, c]));
   const counts = new Map<string, number>();
   services.forEach((s) => counts.set(s.category, (counts.get(s.category) || 0) + 1));
@@ -261,6 +268,38 @@ useAnim(root, ({ gsap }) => {
       </section>
 
 
+      {newest.length > 0 && (
+        <section className="container-page py-14" aria-labelledby="new-h">
+          <div className="rv-scroll flex items-end justify-between gap-4">
+            <div>
+              <h2 id="new-h" className="text-2xl">{ar ? 'خدمات اتحدّثت قريب' : 'Recently updated services'}</h2>
+              <p className="mt-1 text-sm text-muted">{ar ? 'بنضيف ونراجع خدمات جديدة على طول — دي أحدثها.' : 'We keep adding and reviewing services — here are the latest.'}</p>
+            </div>
+            <Link to={to('/services?sort=new')} className="btn btn-ghost btn-sm flex-none no-underline">{ar ? 'شوف الأحدث' : 'See newest'}<Icon name="arrow" size={16} className="flip-rtl" /></Link>
+          </div>
+          <ul className="mt-8 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {newest.map((s) => {
+              const c = catBySlug.get(s.category);
+              return (
+                <li key={s.id} className="rv-scroll">
+                  <Link to={to(`/services/${s.slug}`)} className="svc-card no-underline"
+                    onClick={() => (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'newest_click', { service: s.slug })}>
+                    <span className="svc-card-media">
+                      <img src={categoryImage(s.category)} alt="" loading="lazy" decoding="async" width={800} height={600} />
+                      {c && <span className="svc-card-cat">{pick(c, 'title', lang)}</span>}
+                    </span>
+                    <span className="block p-4">
+                      <span className="block font-bold leading-snug text-ink">{pick(s, 'title', lang)}</span>
+                      <span className="mt-1.5 block line-clamp-2 text-sm text-muted">{pick(s, 'summary', lang)}</span>
+                      <span className="svc-card-more">{ar ? `${s.documents.length} ورقة مطلوبة` : `${s.documents.length} documents needed`}<Icon name="arrow" size={15} className="flip-rtl" /></span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {tour.length > 1 && (
         <section className="tour" aria-label={t('home.categories')}>
           <div className="tour-stage">
