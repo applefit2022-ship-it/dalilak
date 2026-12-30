@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLocale } from '../lib/useLocale';
 import { useCatalog } from '../lib/catalog';
@@ -19,10 +19,54 @@ export default function SearchBox({ large = false }: { large?: boolean }) {
   const [active, setActive] = useState(-1);
   const ar = lang === 'ar';
   const query = q.trim();
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState(false);
+  const recRef = useRef<any>(null);
+  // Voice search (ar-EG) for visitors who find typing hard; the mic button
+  // only renders where the browser actually supports speech recognition.
+  const voiceSupported = typeof window !== 'undefined'
+    && !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition);
+
+  useEffect(() => () => { try { recRef.current?.abort(); } catch { /* already stopped */ } }, []);
+
+  const startVoice = () => {
+    if (listening) { try { recRef.current?.stop(); } catch { /* noop */ } return; }
+    const Ctor = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!Ctor) return;
+    const rec = new Ctor();
+    recRef.current = rec;
+    rec.lang = ar ? 'ar-EG' : 'en-US';
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    setVoiceError(false);
+    rec.onstart = () => setListening(true);
+    rec.onresult = (e: any) => {
+      let text = '';
+      let final = false;
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        text += e.results[i][0].transcript;
+        if (e.results[i].isFinal) final = true;
+      }
+      const spoken = text.trim();
+      if (!spoken) return;
+      setQ(spoken);
+      if (final) {
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'voice_search', { search_term: spoken });
+        setOpen(false);
+        nav(`${to('/services')}?q=${encodeURIComponent(spoken)}`);
+      } else {
+        setOpen(true);
+      }
+    };
+    rec.onerror = () => { setListening(false); setOpen(false); setVoiceError(true); };
+    rec.onend = () => setListening(false);
+    try { rec.start(); } catch { setListening(false); setVoiceError(true); }
+  };
 
   const suggestions = useMemo(() => {
     const services = catalog?.services ?? [];
     if (!query) return services.filter((s) => s.popular).slice(0, 5);
+    
     if (normalize(query).length < 2) return [];
     const nq = normalize(query);
     const cats = new Map((catalog?.categories ?? []).map((c) => [c.slug, c]));
@@ -76,15 +120,31 @@ export default function SearchBox({ large = false }: { large?: boolean }) {
         <Icon name="search" className="pointer-events-none absolute start-4 top-1/2 z-10 -translate-y-1/2 text-muted" />
         <input
           type="search" value={q} enterKeyHint="search" autoComplete="off"
-          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); }}
-          onFocus={() => setOpen(true)}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); setVoiceError(false); }}
+          onFocus={() => { setOpen(true); setVoiceError(false); }}
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKey}
           placeholder={t('hero.placeholder')} aria-label={t('hero.label')}
           role="combobox" aria-expanded={showList} aria-controls="search-suggestions"
           aria-activedescendant={active >= 0 ? `search-suggestion-${active}` : undefined}
-          className={`input ps-12 ${large ? 'min-h-[3.5rem] text-lg' : ''}`}
+          className={`input ps-12 ${voiceSupported ? 'pe-14' : ''} ${large ? 'min-h-[3.5rem] text-lg' : ''}`}
         />
+                {voiceSupported && (
+          <button type="button" onClick={startVoice} aria-pressed={listening}
+            aria-label={listening ? (ar ? 'بسمعك… دوس للإيقاف' : 'Listening… tap to stop') : (ar ? 'ابحث بصوتك' : 'Search by voice')}
+            title={listening ? (ar ? 'بسمعك…' : 'Listening…') : (ar ? 'ابحث بصوتك' : 'Search by voice')}
+            className={`absolute end-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-0 ${listening ? 'animate-pulse bg-primary text-primary-ink' : 'bg-primary-soft text-primary'}`}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
+          </button>
+        )}
+        {voiceError && !open && (
+          <p className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 m-0 rounded-2xl border border-line bg-surface p-3 text-start text-sm font-bold text-ink shadow-lg" role="status">
+            {ar ? 'المتصفح منع الميكروفون. اكتب بحثك، أو فعّل إذن الميكروفون وجرّب تاني.' : 'The browser blocked the microphone. Type your search, or allow microphone access and try again.'}
+          </p>
+        )}
+        <span className="sr-only" role="status" aria-live="polite">
+          {listening ? (ar ? 'بسمعك دلوقتي، اتكلم…' : 'Listening now, speak…') : ''}
+        </span>
         <span className="sr-only" role="status" aria-live="polite">
           {showList && query ? (ar ? `${suggestions.length} خدمة مطابقة لبحثك` : `${suggestions.length} matching services`) : ''}
         </span>
