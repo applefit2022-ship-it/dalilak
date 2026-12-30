@@ -75,7 +75,7 @@ for (const lang of ['ar', 'en']) {
   hub('advertise', 'أعلن معنا', 'Advertise with us', 'مساحات إعلانية على دليلك، دليل الخدمات الحكومية المصرية.', 'Advertising spaces on Dalilak, the Egyptian government services guide.', []);
   for (const c of catalog.categories) {
     const list = catalog.services.filter((s) => s.category === c.slug);
-    pages.push({ lang, path: `category/${c.slug}`, title: `${t.cat} ${k(c, 'title')} | ${t.brand}`, desc: k(c, 'desc'),
+    pages.push({ lang, path: `category/${c.slug}`, title: lang === 'ar' ? `${k(c, 'title')} في مصر – الأوراق المطلوبة والخطوات والرسوم | ${t.brand}` : `${k(c, 'title')} in Egypt – required documents, steps and fees | ${t.brand}`, desc: lang === 'ar' ? `${k(c, 'desc')} — الأوراق المطلوبة والخطوات والرسوم وأماكن التقديم لخدمات ${k(c, 'title')} في مصر على دليلك.` : `${k(c, 'desc')} — Required documents, steps, fees and where to apply for ${k(c, 'title')} services in Egypt on Dalilak.`,
       body: `<h1>${esc(k(c, 'title'))}</h1><p>${esc(k(c, 'desc'))}</p><ul>${list.map((s) => `<li><a href="${base}${lang}/services/${s.slug}/">${esc(k(s, 'title'))}</a></li>`).join('')}</ul>` });
   }
   for (const s of catalog.services) {
