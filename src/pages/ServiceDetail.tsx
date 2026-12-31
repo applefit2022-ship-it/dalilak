@@ -178,6 +178,27 @@ const [toast, setToast] = useState('');
         <p role="status" aria-live="polite" className="no-print mt-2 h-5 text-sm text-[color:var(--ok)]">{toast}</p>
       </header>
 
+      {/* Quick facts: fees/duration/location live in the sidebar, which sits
+          below documents+steps on mobile — surface the essentials up top so
+          visitors see cost/time/place before scrolling (or leaving). */}
+      <section aria-label={lang === 'ar' ? 'الخلاصة قبل ما تروح' : 'Before you go — the essentials'} className="mt-6 max-w-3xl">
+        <h2 className="text-base">{lang === 'ar' ? 'قبل ما تروح — الخلاصة' : 'Before you go — the essentials'}</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            ['folder', t('service.documents'), lang === 'ar' ? `${total} ورقة مطلوبة` : `${total} documents needed`],
+            ['coins', t('service.fees'), feesDisplay],
+            ['clock', t('service.duration'), durationDisplay],
+            ['map', t('service.location'), location],
+          ].map(([icon, label, value]) => (
+            <div key={label} className="min-w-0 rounded-2xl border border-line bg-surface p-3">
+              <span className="tile-icon" aria-hidden="true"><Icon name={icon} size={20} /></span>
+              <p className="mt-2 text-xs font-semibold text-muted">{label}</p>
+              <p className="m-0 mt-0.5 break-words text-sm font-semibold">{value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-8 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
         <div className="min-w-0 space-y-12">
           {/* Documents checklist */}
